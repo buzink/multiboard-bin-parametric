@@ -28,7 +28,7 @@ bottom_thickness = 3;
 peg_spacing      = 0;
 
 // Mounting system
-mounting_system = "snaps_multiboard"; // [pegs_round:Round pegs, pegs_multiboard:Multiboard pegs, push_fit_multiboard:Push-fit Multiboard (legacy), snaps_multiboard:MultiBoard snaps, hooks_skadis:SKADIS hooks, opengrid_snap:openGrid snap, rails_lite_multibin:Multibin Lite rails, multiconnect:Multiconnect slots, screws:Screws]
+mounting_system = "snaps_multiboard"; // [pegs_round:Round pegs, pegs_multiboard:Multiboard pegs, push_fit_multiboard:Push-fit MultiBoard (original plates only), snaps_multiboard:MultiBoard snaps, hooks_skadis:SKADIS hooks, opengrid_snap:openGrid snap, rails_lite_multibin:Multibin Lite rails, multiconnect:Multiconnect slots, screws:Screws]
 
 // MultiBoard plate generation for snaps, pegs and MultiBoard bottom and walls. Simplicity plates (Dec 2026+) need the new parts. Push-fit still uses the original geometry.
 multiboard_generation = "simplicity"; // [simplicity:Simplicity (Dec 2026+), original:Original]
