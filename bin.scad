@@ -168,7 +168,7 @@ peg_spacing_default_screws = 25;
 // openGrid snap hidden
 
 // Fine-tune snap tab tightness; higher is tighter
-opengrid_snap_fitment = 0.5;
+opengrid_snap_fitment = 0.4;
 
 // Bare snap body dimensions from openGrid snap generator geometry
 og_snap_width = 25;
