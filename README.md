@@ -7,7 +7,7 @@ Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, wr
 ## Features
 
 - **Size:** inner width, depth and height, wall and bottom thickness
-- **MultiBoard generation:** `multiboard_generation` picks Simplicity plates (Dec 2026+, default) or original plates for snaps and pegs. On Simplicity plates the top row gets a Hooked snap (insert at an angle, top first) and the lower rows get Click snaps; pegs are PegClicks that end flush with the back of the plate.
+- **MultiBoard generation:** `multiboard_generation` picks Simplicity plates (Dec 2026+, default) or original plates for snaps, pegs and MultiBoard bottoms and walls. On Simplicity plates the top row gets a Hooked snap (insert at an angle, top first) and the lower rows get Click snaps; pegs are PegClicks that end flush with the back of the plate; MultiBoard bottoms and walls are 6.2 mm thick with a Medium (25 mm) or Large (50 mm) hole grid (`multiboard_plate_grid`).
 - **Mounting systems:** round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps (Simplicity Click/Hooked, or original normal, moderate and heavy weight), SKÅDIS hooks, openGrid snaps (standard, Lite and Lite Basic), Multibin Lite rails, Multiconnect slots and screws
 - **Fitting spacing:** default per mounting system, custom, or maximized
 - **Front notch:** U-shaped, optionally extended into the bottom
