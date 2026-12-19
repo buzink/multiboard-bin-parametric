@@ -213,7 +213,21 @@ magnet_min_bottom = (effective_magnets == 0) ? 0 :
 bottom_thickness_safe = (bottom_type == "multiboard" && multiboard_simplicity_walls) ? multiboard_simplicity_plate_thickness :
                         (effective_magnets > 0) ? max(bottom_thickness, magnet_min_bottom) : bottom_thickness;
 height         = inner_height + bottom_thickness_safe;
-cube_height    = max((mounting_system == "screws") ? 50 : (mounting_system == "pegs_multiboard" && multiboard_generation == "simplicity") ? 37 : 35, height);  // cube height: total height with a minimum of 50 mm for screws, 37 mm for Simplicity PegClicks, otherwise 35 mm
+peg_spacing_default =
+    (mounting_system == "pegs_round") ? peg_spacing_default_pegs_round :
+    (mounting_system == "pegs_multiboard") ? peg_spacing_default_pegs_multiboard :
+    (mounting_system == "push_fit_multiboard") ? peg_spacing_default_push_fit_multiboard :
+    (mounting_system == "snaps_multiboard") ? peg_spacing_default_snaps_multiboard :
+    (mounting_system == "hooks_skadis") ? peg_spacing_default_hooks_skadis :
+    (mounting_system == "opengrid_snap") ? peg_spacing_default_opengrid_snap :
+    (mounting_system == "rails_lite_multibin") ? peg_spacing_default_rails_lite_multibin :
+    (mounting_system == "multiconnect") ? peg_spacing_default_multiconnect :
+    (mounting_system == "screws") ? peg_spacing_default_screws :
+    25;
+peg_spacing_effective = (peg_spacing == 0) ? peg_spacing_default : peg_spacing;
+// Two-peg mounts (round and MultiBoard pegs) are drawn for a 25 mm vertical pitch; a larger peg spacing moves the lower peg down, so the back block grows with it.
+peg_pair_extra_height = (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard") ? max(0, peg_spacing_effective - 25) : 0;
+cube_height    = max(((mounting_system == "screws") ? 50 : (mounting_system == "pegs_multiboard" && multiboard_generation == "simplicity") ? 37 : 35) + peg_pair_extra_height, height);  // cube height: total height with a minimum of 50 mm for screws, 37 mm for Simplicity PegClicks, otherwise 35 mm, plus the extra peg spacing for two-peg mounts
 front_wall_thickness = (multiboard_simplicity_walls && front_wall_type == "multiboard") ? multiboard_simplicity_plate_thickness :
                        (front_wall_type == "multiconnect") ? wall_thickness + 2.5 : wall_thickness;
 back_wall_thickness = (mounting_system == "multiconnect") ? wall_thickness + 2.5 : wall_thickness;
@@ -321,18 +335,6 @@ side_mount_span = max(0, outer_depth - 2 * chamfer_back_inset);
 side_mount_span_scale = (outer_depth > 0) ? side_mount_span / outer_depth : 1;
 cube_depth     = back_wall_thickness;
 backplate_corner_r = (corner_type == "rounded") ? min(corner_radius, cube_depth, cube_width / 2) : 0;
-peg_spacing_default =
-    (mounting_system == "pegs_round") ? peg_spacing_default_pegs_round :
-    (mounting_system == "pegs_multiboard") ? peg_spacing_default_pegs_multiboard :
-    (mounting_system == "push_fit_multiboard") ? peg_spacing_default_push_fit_multiboard :
-    (mounting_system == "snaps_multiboard") ? peg_spacing_default_snaps_multiboard :
-    (mounting_system == "hooks_skadis") ? peg_spacing_default_hooks_skadis :
-    (mounting_system == "opengrid_snap") ? peg_spacing_default_opengrid_snap :
-    (mounting_system == "rails_lite_multibin") ? peg_spacing_default_rails_lite_multibin :
-    (mounting_system == "multiconnect") ? peg_spacing_default_multiconnect :
-    (mounting_system == "screws") ? peg_spacing_default_screws :
-    25;
-peg_spacing_effective = (peg_spacing == 0) ? peg_spacing_default : peg_spacing;
 mounting_fittings_limited = !maximize_mounting_fittings;
 standard_mount_spacing = 2 * peg_spacing_effective;
 peg_base_cols  = max(0, floor(cube_width / (peg_spacing_effective + 2 * peg_like_mount_d + 2)) + 1);
@@ -2133,10 +2135,10 @@ if (mounting_system == "pegs_round") {
         difference() {
             if (multiboard_simplicity)
                 translate([cube_x + cube_depth, y_off, cube_height - 36.8])
-                    multiboard_pegclick_mount();
+                    multiboard_peg_pair(peg_spacing_effective) multiboard_pegclick_mount();
             else
                 translate([cube_x + cube_depth - 1, y_off + 9.664 - 13.4, cube_height - 34.950])
-                    multiboard_peg_mounts(1);
+                    multiboard_peg_pair(peg_spacing_effective) multiboard_peg_mounts(1);
             cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
         }
     }
@@ -2220,6 +2222,21 @@ if (mounting_system == "pegs_round") {
 
 
 // --- Multiboard peg module (from mb-pegs.scad-v2.scad) ---
+// The MultiBoard peg meshes hold two pegs 25 mm apart (lower peg Z 0..13, upper peg Z 25..37).
+// Keep the upper peg in place and move the lower peg down so the pegs sit `spacing` apart.
+multiboard_peg_pair_split_z = 18;
+module multiboard_peg_pair(spacing) {
+    intersection() {
+        children();
+        translate([-100, -100, multiboard_peg_pair_split_z]) cube([200, 200, 100]);
+    }
+    translate([0, 0, 25 - spacing])
+        intersection() {
+            children();
+            translate([-100, -100, -100]) cube([200, 200, 100 + multiboard_peg_pair_split_z]);
+        }
+}
+
 module multiboard_peg_mounts(scale) {polyhedron(
  points=[[7.911507606506348,4.374627590179443,32.69775390625],[7.911507606506348,2.9746339321136475,32.69775390625],[10.300423622131348,2.9746339321136475,34.6383056640625],
 [7.911507606506348,4.374627590179443,32.69775390625],[10.300423622131348,2.9746339321136475,34.6383056640625],[10.300423622131348,4.374627590179443,34.6383056640625],
