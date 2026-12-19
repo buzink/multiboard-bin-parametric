@@ -30,6 +30,16 @@ From the command line:
 openscad -o bin.stl -D inner_width=100 -D inner_depth=40 -D 'mounting_system="opengrid_snap"' bin.scad
 ```
 
+## Web customizer
+
+The bin is also published in the web customizer at [buzink.github.io/parametric-3d-models](https://buzink.github.io/parametric-3d-models/), which runs OpenSCAD in the browser. The site lives in [parametric-3d-models](https://github.com/buzink/parametric-3d-models) and includes this repository as a git submodule; Dependabot there opens a pull request when `main` here has new commits.
+
+`customizer.json` tells the site how to show the bin:
+
+- `presets` points to `bin.json`. Each preset only sets the size, bottom and magnets, so it keeps the mounting system and wall types the user picked. The same file works in the OpenSCAD desktop Customizer.
+- `libraries` pins BOSL2 to v2.0.717, the version the bin is tested with.
+- `visibility` hides settings that do not apply to the current choices (for example the screw tweaks unless the mounting system or a wall uses screws). See the site's README for the rule format.
+
 ## Per-connector MakerWorld listings
 
 Each connector type gets its own MakerWorld listing, the same way as the round tray. The plan, size matrix and checklist are in `doc/plan-listings.md`; the descriptions are `doc/listing-<key>-description.html`.

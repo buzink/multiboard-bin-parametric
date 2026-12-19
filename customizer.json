@@ -1,0 +1,294 @@
+{
+  "models": [
+    {
+      "id": "rectangular-bin",
+      "title": "Rectangular Bin",
+      "description": "Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, with optional MultiBoard, rail or slot walls.",
+      "scad": "bin.scad",
+      "presets": "bin.json",
+      "image": "images/bin-simplicity-snaps.png",
+      "libraries": {
+        "BOSL2": "v2.0.717"
+      },
+      "openGroups": [
+        "Bin",
+        "Mounting system"
+      ],
+      "visibility": {
+        "group:Multiconnect slot tweaks": [
+          {
+            "mounting_system": [
+              "multiconnect"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "multiconnect"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "multiconnect"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "multiconnect"
+            ]
+          }
+        ],
+        "group:openGrid snap tweaks": {
+          "mounting_system": [
+            "opengrid_snap"
+          ]
+        },
+        "group:MultiBoard Snap tweaks": {
+          "mounting_system": [
+            "snaps_multiboard"
+          ]
+        },
+        "group:Screw tweaks": [
+          {
+            "mounting_system": [
+              "screws"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "screws"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "screws"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "screws"
+            ]
+          }
+        ],
+        "multiboard_generation": [
+          {
+            "mounting_system": [
+              "pegs_multiboard",
+              "snaps_multiboard"
+            ]
+          },
+          {
+            "bottom_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "multiboard"
+            ]
+          }
+        ],
+        "notch_width": {
+          "notch_enabled": [
+            true
+          ]
+        },
+        "extend_notch": {
+          "notch_enabled": [
+            true
+          ]
+        },
+        "extended_notch_depth": {
+          "notch_enabled": [
+            true
+          ],
+          "extend_notch": [
+            true
+          ]
+        },
+        "corner_radius": {
+          "corner_type": {
+            "not": [
+              "square"
+            ]
+          }
+        },
+        "multiboard_plate_grid": [
+          {
+            "bottom_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "multiboard"
+            ]
+          }
+        ],
+        "perforated_hole_diameter": [
+          {
+            "bottom_type": [
+              "perforated"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "perforated"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "perforated"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "perforated"
+            ]
+          }
+        ],
+        "perforated_wall_width": [
+          {
+            "bottom_type": [
+              "perforated"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "perforated"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "perforated"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "perforated"
+            ]
+          }
+        ],
+        "magnet_width": [
+          {
+            "magnets": {
+              "not": [
+                0
+              ]
+            }
+          },
+          {
+            "left_wall_type": [
+              "magnets"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "magnets"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "magnets"
+            ]
+          }
+        ],
+        "magnet_height": [
+          {
+            "magnets": {
+              "not": [
+                0
+              ]
+            }
+          },
+          {
+            "left_wall_type": [
+              "magnets"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "magnets"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "magnets"
+            ]
+          }
+        ],
+        "magnet_side_clearance": [
+          {
+            "magnets": {
+              "not": [
+                0
+              ]
+            }
+          },
+          {
+            "left_wall_type": [
+              "magnets"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "magnets"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "magnets"
+            ]
+          }
+        ],
+        "magnet_mounting": {
+          "magnets": {
+            "not": [
+              0
+            ]
+          }
+        },
+        "magnet_top_clearance": {
+          "magnets": {
+            "not": [
+              0
+            ]
+          },
+          "magnet_mounting": [
+            "enclosed"
+          ]
+        },
+        "magnet_embed_depth": {
+          "magnets": {
+            "not": [
+              0
+            ]
+          },
+          "magnet_mounting": [
+            "enclosed"
+          ]
+        },
+        "debug_heavy_fases": false
+      }
+    }
+  ]
+}

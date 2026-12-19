@@ -1,0 +1,33 @@
+{
+    "fileFormatVersion": "1",
+    "parameterSets": {
+        "Small tool shelf": {
+            "inner_width": "200",
+            "inner_depth": "40",
+            "inner_height": "35",
+            "bottom_type": "solid",
+            "magnets": "0"
+        },
+        "Small parts bin": {
+            "inner_width": "100",
+            "inner_depth": "60",
+            "inner_height": "50",
+            "bottom_type": "solid",
+            "magnets": "0"
+        },
+        "Spray can row": {
+            "inner_width": "200",
+            "inner_depth": "70",
+            "inner_height": "60",
+            "bottom_type": "honeycomb",
+            "magnets": "0"
+        },
+        "Flat magnetic tray": {
+            "inner_width": "150",
+            "inner_depth": "100",
+            "inner_height": "20",
+            "bottom_type": "solid",
+            "magnets": "6"
+        }
+    }
+}
