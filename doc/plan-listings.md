@@ -1,0 +1,226 @@
+# Plan: one MakerWorld listing per connector
+
+Goal: every connector of `bin.scad` gets its own MakerWorld listing, the same way as the
+round tray listings in
+[multiboard-round-tray-parametric](https://github.com/buzink/multiboard-round-tray-parametric)
+(see its `doc/plan-listings.md` and `.trail/learnings/`). Each listing has a listing SCAD
+for *Customize* (connector fixed, other tweak tabs hidden), 16 ready-to-print 3MF profiles,
+rendered profile images, listing renders and a description.
+
+Status 2026-12-19: preparation only. Nothing is uploaded to MakerWorld yet: the round tray
+listings use the daily slice limit first. Open questions for the user are at the end of
+this file.
+
+## How to run this plan
+
+The user only says **"voer volgende stap in plan uit"** (run the next step of the plan).
+Then:
+
+1. Read this whole file, `AGENTS.md`, `.trail/learnings/` of this repo and of
+   `~/DEV/multiboard-round-tray-parametric` (MakerWorld upload quirks), and the
+   [MakerWorld procedure](#makerworld-procedure).
+2. Take the **first step that is not checked** (`- [ ]`). Do only that step.
+3. Do everything in the step, then check **every acceptance criterion** of the step and
+   the [general criteria](#general-acceptance-criteria) that apply.
+4. Only when all criteria pass: change `- [ ]` to `- [x]`, add the date and the result
+   (draft ID, listing URL, commit) to the step's *Result* line, and commit this file
+   together with the step's changes (run `trail check` first if trail is installed).
+5. If a criterion fails and you cannot fix it: leave the step unchecked, write what is
+   blocking under *Result*, commit, and tell the user.
+6. Never click **Publish** on MakerWorld without asking the user first.
+7. End with a short summary in Dutch: what was done, what was checked, what is next.
+
+MakerWorld slices every uploaded 3MF and stops after about 42 slices per day, so upload
+at most **2 listings per day** (32 slices), and only on days the round tray listings do
+not use the limit.
+
+## Size matrix
+
+The round tray varies diameter (one size per plate), height and notch. A bin has width,
+depth and height, so the 16 profiles per listing are:
+
+- **Depth:** 40 and 80 mm (inner).
+- **Height:** 20, 40, 70 and 100 mm (inner). The back plate is at least 35 mm high
+  (50 mm for screws, 37 mm for Simplicity PegClicks), so low bins still mount.
+- **Printer:** `_small` (A1 mini, 180 mm bed) and `_medium` (A1, 256 mm bed).
+- **Width:** one width per plate, on the board grid: outer width = n x grid pitch, so
+  bins sit side by side on the board. Small: n with outer width up to 170 mm; medium:
+  up to 240 mm.
+
+| Grid pitch | Listings | Small (n) | Medium (n) |
+|---|---|---|---|
+| 25 mm | MultiBoard, Multibin, Multiconnect, pegboard, screws | 1-6 (6 plates) | 7-9 (3 plates) |
+| 28 mm | openGrid | 1-6 (6 plates) | 7-8 (2 plates) |
+| 40 mm | SKÅDIS | 1-4 (4 plates) | 5-6 (2 plates) |
+
+Files: `export/3mf/bin-<tag>-d{40,80}-h{20,40,70,100}_{small,medium}.3mf`.
+The notch, corners, bottom and walls stay at their defaults in the 3MF files; buyers change
+them in *Customize*. (Open question 1 asks whether this matrix is right.)
+
+## Listings
+
+| Key | `mounting_system` | Generation | Pitch | Listing name (max 50 chars) | Board (profile text) | Connector (profile text) | Extra tags |
+|---|---|---|---|---|---|---|---|
+| `snaps` | `snaps_multiboard` | simplicity | 25 | Bins for new MultiBoard Simplicity (snaps) | MultiBoard Simplicity | MultiBoard snaps | multiboard, multiboard snap, simplicity |
+| `pegclicks` | `pegs_multiboard` | simplicity | 25 | Bins for new MultiBoard Simplicity (PegClicks) | MultiBoard Simplicity | PegClicks | multiboard, pegclick, simplicity |
+| `opengrid` | `opengrid_snap` | - | 28 | Bins for openGrid (snaps) | openGrid boards | openGrid snaps | opengrid, opengrid snap |
+| `skadis` | `hooks_skadis` | - | 40 | Bins for IKEA SKÅDIS (hooks) | IKEA SKÅDIS pegboards | SKÅDIS hooks | skadis, ikea skadis, pegboard |
+| `pegboard` | `pegs_round` | - | 25 | Bins for regular pegboards (round pegs) | regular pegboards | round pegs | pegboard, pegboard storage, round pegs |
+| `multibin` | `rails_lite_multibin` | - | 25 | Bins for MultiBoard (Multibin Lite rails) | MultiBoard | Multibin Lite rails | multiboard, multibin, multibin rails |
+| `multiconnect` | `multiconnect` | - | 25 | Bins for Multiconnect (slots) | Multiconnect rails and boards | Multiconnect slots | multiconnect, multiconnect slot |
+| `screws` | `screws` | - | 25 | Bins for screw mounting | any wall or board | screw holes | wall mount, screw mount |
+| `snaps-original` | `snaps_multiboard` | original | 25 | Bins for original MultiBoard (snaps) | original MultiBoard plates | MultiBoard snaps | multiboard, multiboard snap |
+| `pegs-original` | `pegs_multiboard` | original | 25 | Bins for original MultiBoard (pegs) | original MultiBoard plates | MultiBoard pegs | multiboard, multiboard pegs |
+| `pushfit` | `push_fit_multiboard` | original | 25 | Bins for original MultiBoard (push-fit) | original MultiBoard plates | push-fit connectors | multiboard, push fit |
+
+Every listing also gets the tags `bin`, `organizer`, `wall storage`, `parametric`,
+`storage box`. 3MF tag = `mounting_system`, plus `-original` for the original-plate
+listings (as in the round tray).
+
+## General acceptance criteria
+
+- **SCAD:** `export/listings/bin-<key>.scad` comes from `tools/make_listing_scad.py <key>`,
+  is self-contained (only BOSL2 and built-in OpenSCAD, no `use`/`import`), has the connector
+  settings fixed in `[Hidden]` and the tweak tabs of other connectors hidden. It renders
+  with no `ERROR` and no `WARNING` for the defaults, with a notch, with each bottom type and
+  with each corner type. `bin.scad` itself is not changed for a listing.
+- **3MF:** 16 files from `tools/generate_bin_multi_plate_3mf.py`, without warnings, with the
+  plate counts from the [size matrix](#size-matrix), every plate one bin that fits the bed.
+- **Profile images:** one `__mw.jpeg` per 3MF, rendered from the listing SCAD (front and back
+  view, name, sizes, connector and printer in a dark panel below).
+- **Listing images:** at least 3 **real photos** (MakerWorld requires them; see open
+  question 3), the renders from `tools/render_listing_images.py <key>`, no connector
+  comparison image.
+- **Description:** `doc/listing-<key>-description.html`, from the shared structure in
+  `doc/listing-snaps-description.html`. First sentence in bold says which boards the bins
+  are for (Simplicity: "Please note: these bins are for MultiBoard Simplicity plates,
+  available since December 2026."; original: "Please note: these bins are for the original
+  MultiBoard plates (before December 2026)."). It has a Mounting paragraph for this
+  connector, a tweaks section only for the visible tweak tab, the "other bins and trays"
+  link to https://makerworld.com/en/@Robert3B/upload, the open-source line with
+  https://github.com/buzink/multiboard-bin-parametric, and the trademark line when
+  MultiBoard, openGrid or SKÅDIS is named. American English.
+- **MakerWorld info:** name and tags from the table; category Organizers; Standard Digital
+  File License; Original; Public; Publish now. SCAD uploaded with *Open source* checked.
+- **Profiles:** name `Depth D mm, height H mm, widths A-B mm` (max 50 chars); description
+  `<p>Bin for <board>, <connector>.</p><p>Inner depth D mm, inner height H mm, inner widths
+  A to B mm (one size per plate). For A1 mini and larger printers.|For A1 and larger
+  printers.</p><p>0.2mm layer, 3 walls, 15% infill</p>`. All 16 sliced.
+- **Visual evidence:** a screenshot of the finished draft before asking to publish.
+
+## Steps
+
+### 1. Tooling for all listings
+
+- [x] Port the round tray tools to this repo:
+  `tools/make_listing_scad.py` (11 keys), `tools/generate_bin_multi_plate_3mf.py` (size
+  matrix, multi-plate 3MF with the A1 / A1 mini templates, `--profile-renders`),
+  `tools/render_listing_images.py <key>`, `tools/inspect_3mf.py`,
+  `tools/makerworld_profiles.js`, `templates/`. Document them in `README.md`.
+  - Acceptance: `--all` writes 11 listing SCADs that render without errors or warnings;
+    a dry run lists 16 jobs per listing.
+  - Result: 2026-12-19: all tools ported (Sonnet subagent). 11 listing SCADs, 99 renders
+    (defaults, notch, 4 bottoms, 3 corners) without errors or warnings; 176 dry-run jobs
+    (16 per listing); outer widths checked by bounding box for all 176 plate sizes; every
+    plate fits the bed. PNG renders retry when OpenSCAD segfaults (it did once).
+
+### 2. Descriptions
+
+- [x] Write `doc/listing-<key>-description.html` for all 11 keys.
+  - Result: 2026-12-19: 11 descriptions written (Sonnet subagent), checked against the
+    listing SCADs and `bin.scad` by a QA subagent; one sentence about a hidden setting
+    removed from `snaps-original`. Still to be checked by the user (open question 6).
+
+### 3. Generate all listing files
+
+- [x] For every key: listing SCAD, 16 3MF files with profile images, listing renders and
+  contact sheet (`tmp/listing_<key>/contact.jpg`); check one profile image per depth and
+  the contact sheet. `export/` and `tmp/` are not in git, so rerun
+  `tools/build_all_listings.sh` after a model change.
+  - Result: 2026-12-19: 176 3MF files (16 per listing) with 176 profile images, 6 renders
+    and a contact sheet per listing; no warnings. QA subagent: all plate counts match the
+    matrix, the right connector shows on every back view, profile text names the right
+    connector and board, longest profile name 45 chars. Real photos still missing (step 4).
+
+### 4. Real photos (user)
+
+- [ ] Print a few bins and take at least 3 real photos (front, on the board, filled), like
+  the round tray's `images/photos/`. Put them in `images/photos/` with the names
+  `front-on-board.jpeg`, `front.jpeg`, `front-filled.jpeg`; `render_listing_images.py`
+  copies them into each listing folder.
+  - Result:
+
+### 5. Push the descriptions
+
+- [ ] Push `main` (after the user has checked the files), so the descriptions can be
+  fetched from `raw.githubusercontent.com` during the upload.
+  - Result:
+
+### 6-16. Upload one listing per step (at most 2 per day)
+
+Each step: new MakerWorld draft with everything from the general criteria (see the
+[MakerWorld procedure](#makerworld-procedure)); ask the user, then publish.
+
+- [ ] 6. `snaps` - Result:
+- [ ] 7. `pegclicks` - Result:
+- [ ] 8. `opengrid` - Result:
+- [ ] 9. `skadis` - Result:
+- [ ] 10. `pegboard` - Result:
+- [ ] 11. `multibin` - Result:
+- [ ] 12. `multiconnect` - Result:
+- [ ] 13. `screws` - Result:
+- [ ] 14. `snaps-original` - Result:
+- [ ] 15. `pegs-original` - Result:
+- [ ] 16. `pushfit` - Result:
+
+### 17. Link everything together
+
+- [ ] Add a line with links to the bin listings in the round tray listings (and the other
+  way round), after asking the user.
+  - Result:
+
+## MakerWorld procedure
+
+Same as the round tray (its `doc/plan-listings.md`, section *MakerWorld procedure*, and
+`.trail/learnings/`). In short:
+
+- Use Claude in Chrome (the user is logged in there), in your own tab. Chrome
+  `file_upload` takes at most about 10 MB per call, also summed over one `browser_batch`.
+- **Files** (`https://makerworld.com/nl/my/creator-center/upload/new`): upload the 16 3MF
+  files through the drop-zone input (`accept` starts with `.3mf`, `multiple=true`), 4 per
+  call, in this order: d40-h20_small, d40-h20_medium, d80-h20_small, d80-h20_medium, then
+  the same for h40, h70, h100 (`tools/makerworld_profiles.js` uses this order). Upload the
+  listing SCAD to source files (*Open source* checked). Wait for 16x "Sliced", then Next.
+- **Info:** cover, real photos (input [3]) and model images (input [4]); name with the native
+  value setter plus an `input` event; description with `ckeditorInstance.setData()` from the
+  raw GitHub URL; category Organizers; tags with 1 s waits; Opslaan, Next.
+- **Profiles:** `window.__cfg = {board, connector, tag}`, paste `tools/makerworld_profiles.js`,
+  `await __open(0)`, then per profile upload `__order[i] + ".3mf__mw.jpeg"` and
+  `await __step(i+1)`; finish with `await __pageSave()` (the drawer save alone is lost on
+  reload). Reload and check all 16 names, plate counts, descriptions and images.
+- **Publish settings:** check the defaults, click Opslaan, and ask the user before Publish.
+
+## Open questions
+
+Asked on 2026-12-19; answers go here.
+
+1. **Size matrix:** are depth 40/80 mm, height 20/40/70/100 mm and widths on the board
+   grid (one width per plate, outer width n x pitch) right for the 16 ready-made profiles?
+   The notch is left out of the 3MF files (round tray: notch / no notch); buyers add it in
+   Customize. Alternative: notch instead of the second depth.
+2. **Real photos:** MakerWorld needs at least 3 real photos per listing, and there are no
+   photos of printed bins yet. Print a few (for example snaps, openGrid and SKÅDIS) and
+   photograph them? May the same 3 photos go on every listing, like the round tray?
+3. **Push:** may `main` be pushed? The upload step fetches the description from
+   raw.githubusercontent.com, and the descriptions link to the GitHub repo.
+4. **MakerWorld drafts:** no drafts were made. The upload page needs a 3MF (which counts
+   toward the daily slice limit) before Next, and it shows an unfinished upload from an
+   earlier session (probably the round tray pegboard). Make the drafts once the round tray
+   listings are done, at 2 per day, snaps and PegClicks first?
+5. **Old listing:** the v8 listing is called "Round trays and bins for MultiBoard (all
+   sizes)". Should it (and the round tray listings) link to the bin listings in step 17?
+6. **Descriptions:** please read `doc/listing-snaps-description.html` as a sample. The
+   bold first line for the non-MultiBoard listings was written fresh (for example "these
+   bins are screwed to a wall or board, not clipped on"); the author of the Multibin Lite
+   rails is not credited (unknown). Infographics like the round tray's (notch, bottom
+   types, magnets) do not exist for the bin yet: make them from renders, or skip?

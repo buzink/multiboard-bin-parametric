@@ -30,6 +30,25 @@ From the command line:
 openscad -o bin.stl -D inner_width=100 -D inner_depth=40 -D 'mounting_system="opengrid_snap"' bin.scad
 ```
 
+## Per-connector MakerWorld listings
+
+Each connector type gets its own MakerWorld listing, the same way as the round tray. The plan, size matrix and checklist are in `doc/plan-listings.md`; the descriptions are `doc/listing-<key>-description.html`.
+
+```sh
+python3 -m venv .venv && .venv/bin/pip install pillow
+tools/build_all_listings.sh            # all 11 listings (or: tools/build_all_listings.sh opengrid)
+```
+
+`build_all_listings.sh` runs, per listing key:
+
+| Tool | Output |
+|---|---|
+| `python3 tools/make_listing_scad.py <key>` (or `--all`) | `export/listings/bin-<key>.scad`: self-contained SCAD with the connector fixed and the other tweak tabs hidden, for *Customize* |
+| `.venv/bin/python tools/generate_bin_multi_plate_3mf.py --batch --single-method <method> [--single-generation <g>] --profile-renders export/listings/bin-<key>.scad` | 16 multi-plate 3MF files in `export/3mf/` (depth 40/80 x height 20/40/70/100 x A1 mini/A1, one width per plate on the board grid), each with a rendered `__mw.jpeg` profile image |
+| `.venv/bin/python tools/render_listing_images.py <key>` | listing renders in `export/listings/<key>/images/` and a contact sheet in `tmp/listing_<key>/contact.jpg` |
+
+Keys: `snaps`, `pegclicks`, `opengrid`, `skadis`, `pegboard`, `multibin`, `multiconnect`, `screws`, `snaps-original`, `pegs-original`, `pushfit`. Use `--batch --dryrun` to list the jobs and `tools/inspect_3mf.py <file>` to check a 3MF. `tools/makerworld_profiles.js` fills in the profile names and descriptions on the MakerWorld draft (see the procedure in the plan). `templates/` holds the Bambu Studio A1 and A1 mini project templates.
+
 ## Credits
 
 The mounting geometry is based on Multiboard by Jonathan at Keep Making, Multiconnect by David D, the openGrid snap generator and Andy Levesque's (BlackjackDuck) snap backer generator. See the [Multiboard license](https://www.multiboard.io/license).
