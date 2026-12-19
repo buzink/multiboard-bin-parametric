@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
 """Render the listing images for one per-connector MakerWorld listing.
 
-Writes six 1600x1200 JPEG renders (OpenSCAD Cornfield color scheme) of the listing SCAD
-to export/listings/<key>/images/, copies the real photos from images/photos/ next to them
-(skipped with a note when a photo does not exist yet), and writes
-tmp/listing_<key>/contact.jpg with all images for a quick look.
+Writes seven 1600x1200 JPEG renders (OpenSCAD Cornfield color scheme) of the listing SCAD
+to export/listings/<key>/images/, copies the real photos from images/photos/ and the
+infographics images/bin-*.jpg next to them (skipped with a note when a file does not exist
+yet), and writes tmp/listing_<key>/contact.jpg with all images in listing order: first photo,
+the back-angle render (second image on MakerWorld, so the connector is easy to see), the
+other photos, the renders and the infographics.
 
     .venv/bin/python tools/render_listing_images.py opengrid
 """
@@ -24,6 +26,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_listing_scad import LISTINGS, make_listing  # noqa: E402
 
 PHOTOS = ["front-on-board.jpeg", "front.jpeg", "front-filled.jpeg"]
+INFOGRAPHICS = ["bin-notch.jpg", "bin-bottom-types.jpg", "bin-magnets.jpg", "bin-corners.jpg", "bin-walls.jpg"]
 MULTIBOARD_KEYS = {"snaps", "pegclicks", "snaps-original", "pegs-original", "pushfit"}
 SIDE_WALL_THICKNESS = 3  # outer width = inner width + 2 x 3 mm for the default walls
 
@@ -36,6 +39,8 @@ def inner_width(n: int, pitch: float) -> str:
 # name: (camera rotation x, camera rotation z, SCAD overrides as a function of the grid pitch)
 # Camera z-rotation 90 looks straight at the back (connectors), -90 at the front (notch side).
 RENDERS = {
+    # Seen from behind and a little to the side: shows the connector; the second listing image.
+    "back_angle": (72, 125, lambda p: {"inner_width": inner_width(4, p), "inner_depth": "80", "inner_height": "70"}),
     "hero": (62, 135, lambda p: {"inner_width": inner_width(4, p), "inner_depth": "80", "inner_height": "70"}),
     "back": (78, 90, lambda p: {"inner_width": inner_width(4, p), "inner_depth": "80", "inner_height": "70"}),
     "tall_front": (62, -70, lambda p: {"inner_width": inner_width(2, p), "inner_depth": "80", "inner_height": "100"}),
@@ -95,23 +100,28 @@ def main() -> int:
     out_dir.mkdir(parents=True, exist_ok=True)
     bottom = "multiboard" if key in MULTIBOARD_KEYS else "honeycomb"
 
-    images: list[Path] = []
+    renders: list[Path] = []
     for name, (rot_x, rot_z, make_overrides) in RENDERS.items():
         overrides = make_overrides(pitch)
         if name == "bottom":
             overrides["bottom_type"] = f'"{bottom}"'
         out = out_dir / f"render-{name}.jpg"
         render(scad, out, rot_x, rot_z, overrides)
-        images.append(out)
+        renders.append(out)
         print(out)
-    for name in PHOTOS:
-        source = PROJECT_ROOT / "images" / "photos" / name
+
+    def copy(source: Path, out: Path) -> list[Path]:
         if not source.exists():
-            print(f"Note: photo {source.relative_to(PROJECT_ROOT)} does not exist yet, skipped")
-            continue
-        out = out_dir / f"photo-{name}"
+            print(f"Note: {source.relative_to(PROJECT_ROOT)} does not exist yet, skipped")
+            return []
         shutil.copyfile(source, out)
-        images.append(out)
+        return [out]
+
+    photos = [copy(PROJECT_ROOT / "images" / "photos" / name, out_dir / f"photo-{name}") for name in PHOTOS]
+    infographics: list[Path] = []
+    for name in INFOGRAPHICS:
+        infographics += copy(PROJECT_ROOT / "images" / name, out_dir / name)
+    images = photos[0] + renders[:1] + photos[1] + photos[2] + renders[1:] + infographics
 
     sheet = PROJECT_ROOT / "tmp" / f"listing_{key}" / "contact.jpg"
     contact_sheet(images, sheet)

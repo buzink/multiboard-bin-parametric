@@ -7,9 +7,10 @@ round tray listings in
 for *Customize* (connector fixed, other tweak tabs hidden), 16 ready-to-print 3MF profiles,
 rendered profile images, listing renders and a description.
 
-Status 2026-12-19: preparation only. Nothing is uploaded to MakerWorld yet: the round tray
-listings use the daily slice limit first. Open questions for the user are at the end of
-this file.
+Status 2026-12-19: preparation done, except the real photos (step 4, user). Nothing is
+uploaded to MakerWorld yet: the round tray listings use the daily slice limit first, and the
+user starts the uploads (step 6 and on) in a new session once the round tray listings are
+done. The user's answers to the open questions are at the end of this file.
 
 ## How to run this plan
 
@@ -55,7 +56,7 @@ depth and height, so the 16 profiles per listing are:
 
 Files: `export/3mf/bin-<tag>-d{40,80}-h{20,40,70,100}_{small,medium}.3mf`.
 The notch, corners, bottom and walls stay at their defaults in the 3MF files; buyers change
-them in *Customize*. (Open question 1 asks whether this matrix is right.)
+them in *Customize*. (The user approved this matrix on 2026-12-19.)
 
 ## Listings
 
@@ -88,9 +89,14 @@ listings (as in the round tray).
   plate counts from the [size matrix](#size-matrix), every plate one bin that fits the bed.
 - **Profile images:** one `__mw.jpeg` per 3MF, rendered from the listing SCAD (front and back
   view, name, sizes, connector and printer in a dark panel below).
-- **Listing images:** at least 3 **real photos** (MakerWorld requires them; see open
-  question 3), the renders from `tools/render_listing_images.py <key>`, no connector
-  comparison image.
+- **Listing images:** the same 3 **real photos** on every listing (MakerWorld requires at
+  least 3), uploaded through the *Real photos* input; cover `photo-front-on-board.jpeg`.
+  The **second image** of the listing is `render-back_angle.jpg` (the bin from behind and a
+  little to the side, so the connector is easy to see): check the order in the draft
+  preview and drag it to second place if MakerWorld puts it elsewhere. Model images: the
+  other 6 renders from `tools/render_listing_images.py <key>` and the 5 infographics
+  `images/bin-*.jpg` (that tool copies everything into `export/listings/<key>/images/`;
+  `tmp/listing_<key>/contact.jpg` shows the listing order). No connector comparison image.
 - **Description:** `doc/listing-<key>-description.html`, from the shared structure in
   `doc/listing-snaps-description.html`. First sentence in bold says which boards the bins
   are for (Simplicity: "Please note: these bins are for MultiBoard Simplicity plates,
@@ -99,7 +105,12 @@ listings (as in the round tray).
   connector, a tweaks section only for the visible tweak tab, the "other bins and trays"
   link to https://makerworld.com/en/@Robert3B/upload, the open-source line with
   https://github.com/buzink/multiboard-bin-parametric, and the trademark line when
-  MultiBoard, openGrid or SKÅDIS is named. American English.
+  MultiBoard, openGrid or SKÅDIS is named. American English. Listings that are not for
+  original or Simplicity MultiBoard plates (opengrid, skadis, pegboard, multibin,
+  multiconnect, screws) have a short link to the other connectors right after the bold first
+  sentence ("Another board or connector? See my bins for other connectors."), besides the
+  "Looking for a different connector?" paragraph. The original and Simplicity listings get a
+  link to their other-generation listing in step 18.
 - **MakerWorld info:** name and tags from the table; category Organizers; Standard Digital
   File License; Original; Public; Publish now. SCAD uploaded with *Open source* checked.
 - **Profiles:** name `Depth D mm, height H mm, widths A-B mm` (max 50 chars); description
@@ -123,13 +134,17 @@ listings (as in the round tray).
     (defaults, notch, 4 bottoms, 3 corners) without errors or warnings; 176 dry-run jobs
     (16 per listing); outer widths checked by bounding box for all 176 plate sizes; every
     plate fits the bed. PNG renders retry when OpenSCAD segfaults (it did once).
+    2026-12-19: `render_listing_images.py` adds a `back_angle` render (second listing image)
+    and copies the infographics; `tools/make_infographics.py` makes the infographics.
 
 ### 2. Descriptions
 
 - [x] Write `doc/listing-<key>-description.html` for all 11 keys.
   - Result: 2026-12-19: 11 descriptions written (Sonnet subagent), checked against the
     listing SCADs and `bin.scad` by a QA subagent; one sentence about a hidden setting
-    removed from `snaps-original`. Still to be checked by the user (open question 6).
+    removed from `snaps-original`. 2026-12-19: the user approved the first lines; a short
+    link to the other connectors was added after the bold first sentence of opengrid, skadis,
+    pegboard, multibin, multiconnect and screws.
 
 ### 3. Generate all listing files
 
@@ -142,24 +157,38 @@ listings (as in the round tray).
     matrix, the right connector shows on every back view, profile text names the right
     connector and board, longest profile name 45 chars. Real photos still missing (step 4).
 
+### 3b. Back-angle render and infographics
+
+- [x] Add a render from behind at an angle as the second listing image, and make
+  infographics like the round tray's (notch, bottom types, magnets, corners, wall types)
+  from renders.
+  - Acceptance: every listing folder has `render-back_angle.jpg` with the connector clearly
+    visible, the 5 `images/bin-*.jpg` infographics are readable and match the model, and
+    the contact sheet shows them in listing order.
+  - Result: 2026-12-19: `back_angle` render (camera 72/125) added to `tools/render_listing_images.py`; `tools/make_infographics.py` (Sonnet subagent) makes `images/bin-notch.jpg`, `bin-bottom-types.jpg`, `bin-magnets.jpg` (enclosed as a cutaway), `bin-corners.jpg`, `bin-walls.jpg` (wall magnets are enclosed and invisible, so screws instead). All 5 checked by eye; renders rerun for all 11 listings.
+
 ### 4. Real photos (user)
 
-- [ ] Print a few bins and take at least 3 real photos (front, on the board, filled), like
-  the round tray's `images/photos/`. Put them in `images/photos/` with the names
-  `front-on-board.jpeg`, `front.jpeg`, `front-filled.jpeg`; `render_listing_images.py`
-  copies them into each listing folder.
+- [ ] The user prints a few bins and takes 3 real photos (front on the board, front,
+  filled), like the round tray's `images/photos/`. The same 3 photos go on every listing.
+  Put them in `images/photos/` with the names `front-on-board.jpeg`, `front.jpeg`,
+  `front-filled.jpeg`, then run `.venv/bin/python tools/render_listing_images.py <key>` for
+  every key (or `tools/build_all_listings.sh`) so they are copied into each listing folder,
+  and check the contact sheets.
   - Result:
 
 ### 5. Push the descriptions
 
-- [ ] Push `main` (after the user has checked the files), so the descriptions can be
+- [x] Push `main` (after the user has checked the files), so the descriptions can be
   fetched from `raw.githubusercontent.com` during the upload.
-  - Result:
+  - Result: 2026-12-19: pushed to origin (github.com/buzink/multiboard-bin-parametric) with the user's OK, including the earlier Simplicity model commits.
 
 ### 6-16. Upload one listing per step (at most 2 per day)
 
-Each step: new MakerWorld draft with everything from the general criteria (see the
-[MakerWorld procedure](#makerworld-procedure)); ask the user, then publish.
+The user starts these steps in a new session once the round tray listings are done,
+snaps and PegClicks first. Each step: new MakerWorld draft with everything from the general
+criteria (see the [MakerWorld procedure](#makerworld-procedure)); ask the user, then
+publish. Push `main` again first if the descriptions changed since step 5.
 
 - [ ] 6. `snaps` - Result:
 - [ ] 7. `pegclicks` - Result:
@@ -173,10 +202,33 @@ Each step: new MakerWorld draft with everything from the general criteria (see t
 - [ ] 15. `pegs-original` - Result:
 - [ ] 16. `pushfit` - Result:
 
-### 17. Link everything together
+### 17. Link the round tray listings and the bin listings
 
-- [ ] Add a line with links to the bin listings in the round tray listings (and the other
-  way round), after asking the user.
+- [ ] When all 11 bin listings are published: add a line with links to the bin listings
+  (same connector) to the round tray listings and to the v8 listing "Round trays and bins
+  for MultiBoard (all sizes)", and replace "My round trays are the round sibling of these
+  bins." in each bin description with a link to the round tray listing for the same
+  connector. The user agreed to these links on 2026-12-19. Descriptions of the round tray
+  listings live in `~/DEV/multiboard-round-tray-parametric/doc/`. Push both repos, update
+  the descriptions on MakerWorld from the raw GitHub URLs, and ask the user before saving a
+  published listing.
+  - Acceptance: every round tray listing and the v8 listing link to the matching bin
+    listing; every bin listing links to the matching round tray listing; all links open
+    the right listing.
+  - Result:
+
+### 18. Link the original and Simplicity versions (last step)
+
+- [ ] Only after the listings are verified: in the bold first line of the original and
+  Simplicity listings, add a short link to the other-generation listing:
+  `snaps` <-> `snaps-original`, `pegclicks` <-> `pegs-original`, and `pushfit` -> `snaps`
+  (push-fit only exists for original plates). For example: "Please note: these bins are for
+  MultiBoard Simplicity plates, available since December 2026. Original plates? See
+  <a>Bins for original MultiBoard (snaps)</a>." Keep the "Looking for a different
+  connector?" paragraph. Push `main`, update the descriptions on MakerWorld, and ask the
+  user before saving a published listing.
+  - Acceptance: the five listings link to the right other-generation listing in their
+    first line, and the links open the right listing.
   - Result:
 
 ## MakerWorld procedure
@@ -191,7 +243,7 @@ Same as the round tray (its `doc/plan-listings.md`, section *MakerWorld procedur
   call, in this order: d40-h20_small, d40-h20_medium, d80-h20_small, d80-h20_medium, then
   the same for h40, h70, h100 (`tools/makerworld_profiles.js` uses this order). Upload the
   listing SCAD to source files (*Open source* checked). Wait for 16x "Sliced", then Next.
-- **Info:** cover, real photos (input [3]) and model images (input [4]); name with the native
+- **Info:** cover, real photos (input [3]) and model images (input [4]: `render-back_angle.jpg` first, then the other renders and the infographics, 4 per call; then check that the back-angle render is the second image); name with the native
   value setter plus an `input` event; description with `ckeditorInstance.setData()` from the
   raw GitHub URL; category Organizers; tags with 1 s waits; Opslaan, Next.
 - **Profiles:** `window.__cfg = {board, connector, tag}`, paste `tools/makerworld_profiles.js`,
@@ -202,7 +254,20 @@ Same as the round tray (its `doc/plan-listings.md`, section *MakerWorld procedur
 
 ## Open questions
 
-Asked on 2026-12-19; answers go here.
+Asked on 2026-12-19. Answers of the user (2026-12-19):
+
+1. Size matrix: fine as it is.
+2. Photos: the user still takes them (step 4). The same 3 photos on every listing is fine,
+   with a render from behind at an angle as the second image (step 3b).
+3. Push: yes, push `main` (step 5).
+4. Drafts: the user starts the uploads in a new session once the round trays are done.
+5. Links from the v8 listing and the round tray listings: yes (step 17).
+6. Descriptions: the first lines are good; the original and Simplicity listings link to
+   their other version as the last step (step 18); the other listings got a short link to
+   the other connectors in their first line right away. Not crediting the Multibin Lite
+   author is fine. Infographics: made (step 3b).
+
+The questions as asked:
 
 1. **Size matrix:** are depth 40/80 mm, height 20/40/70/100 mm and widths on the board
    grid (one width per plate, outer width n x pitch) right for the 16 ready-made profiles?

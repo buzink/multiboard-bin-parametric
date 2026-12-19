@@ -45,7 +45,9 @@ tools/build_all_listings.sh            # all 11 listings (or: tools/build_all_li
 |---|---|
 | `python3 tools/make_listing_scad.py <key>` (or `--all`) | `export/listings/bin-<key>.scad`: self-contained SCAD with the connector fixed and the other tweak tabs hidden, for *Customize* |
 | `.venv/bin/python tools/generate_bin_multi_plate_3mf.py --batch --single-method <method> [--single-generation <g>] --profile-renders export/listings/bin-<key>.scad` | 16 multi-plate 3MF files in `export/3mf/` (depth 40/80 x height 20/40/70/100 x A1 mini/A1, one width per plate on the board grid), each with a rendered `__mw.jpeg` profile image |
-| `.venv/bin/python tools/render_listing_images.py <key>` | listing renders in `export/listings/<key>/images/` and a contact sheet in `tmp/listing_<key>/contact.jpg` |
+| `.venv/bin/python tools/render_listing_images.py <key>` | 7 listing renders (including `render-back_angle.jpg`, the second listing image) in `export/listings/<key>/images/`, plus copies of the photos and infographics, and a contact sheet in listing order in `tmp/listing_<key>/contact.jpg` |
+
+`.venv/bin/python tools/make_infographics.py [--only notch|bottom-types|magnets|corners|walls]` renders variants of `bin.scad` and composes the 1890x1417 listing infographics `images/bin-<topic>.jpg` (title plus a grid of labelled renders; raw renders in `tmp/infographics/`).
 
 Keys: `snaps`, `pegclicks`, `opengrid`, `skadis`, `pegboard`, `multibin`, `multiconnect`, `screws`, `snaps-original`, `pegs-original`, `pushfit`. Use `--batch --dryrun` to list the jobs and `tools/inspect_3mf.py <file>` to check a 3MF. `tools/makerworld_profiles.js` fills in the profile names and descriptions on the MakerWorld draft (see the procedure in the plan). `templates/` holds the Bambu Studio A1 and A1 mini project templates.
 
