@@ -1319,10 +1319,12 @@ module rectangular_bin() {
             } else
                 cube([inner_depth, inner_width, inner_height + 0.01]);
 
-        // Optional U-shaped opening on the front wall
+        // Optional U-shaped opening on the front wall. The cut runs 1 mm into the cavity: the
+        // polygonal rounded cavity puts the inner wall face up to 0.19 mm behind its nominal place,
+        // which would otherwise leave a thin film across the notch.
         if (notch_enabled)
             translate([outer_front_x - 0.01, -notch_width / 2, bottom_thickness_safe])
-                cube([front_wall_thickness + 0.02, notch_width, height - bottom_thickness_safe + 0.02]);
+                cube([front_wall_thickness + 1.01, notch_width, height - bottom_thickness_safe + 0.02]);
 
         // Optional bottom slot extension from front wall towards the centre
         if (notch_enabled && extend_notch)
