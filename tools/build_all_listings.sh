@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
-# Build every file for the 11 MakerWorld listings: listing SCADs, 16 3MF files per listing with
-# profile images (<3mf>__mw.jpeg), and the listing renders with contact sheets.
+# Build every file for the 11 MakerWorld listings: the infographics (images/bin-*.jpg, in git),
+# listing SCADs, 16 3MF files per listing with profile images (<3mf>__mw.jpeg), and the listing
+# renders with contact sheets. The infographics come first: the listing renders copy them.
 # export/ and tmp/ are not in git, so rerun this after a model change. Takes about 25 minutes.
 #
 #   tools/build_all_listings.sh            # all listings
@@ -29,6 +30,7 @@ pegs-original:pegs_multiboard:original
 pushfit:push_fit_multiboard:original
 "
 
+"$PY" tools/make_infographics.py
 python3 tools/make_listing_scad.py --all
 
 for line in $LISTINGS; do

@@ -49,7 +49,7 @@ python3 -m venv .venv && .venv/bin/pip install pillow
 tools/build_all_listings.sh            # all 11 listings (or: tools/build_all_listings.sh opengrid)
 ```
 
-`build_all_listings.sh` runs, per listing key:
+`build_all_listings.sh` first renders the infographics (see below; they change with the model and are copied into every listing), then runs, per listing key:
 
 | Tool | Output |
 |---|---|
