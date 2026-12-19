@@ -334,7 +334,6 @@ front_mount_span_scale = (outer_width > 0) ? front_mount_span / outer_width : 1;
 side_mount_span = max(0, outer_depth - 2 * chamfer_back_inset);
 side_mount_span_scale = (outer_depth > 0) ? side_mount_span / outer_depth : 1;
 cube_depth     = back_wall_thickness;
-backplate_corner_r = (corner_type == "rounded") ? min(corner_radius, cube_depth, cube_width / 2) : 0;
 mounting_fittings_limited = !maximize_mounting_fittings;
 standard_mount_spacing = 2 * peg_spacing_effective;
 peg_base_cols  = max(0, floor(cube_width / (peg_spacing_effective + 2 * peg_like_mount_d + 2)) + 1);
@@ -1279,30 +1278,22 @@ module rectangular_bin() {
             // Main bin shell
             translate([outer_front_x, -outer_width / 2, 0])
                 if (corner_type == "rounded")
-                    rounded_box(outer_depth, outer_width, height, corner_radius);
+                    rounded_box(outer_depth, outer_width, height, corner_radius, $fn = 48);
                 else if (corner_type == "chamfered")
                     chamfered_box(outer_depth, outer_width, height, chamfer_outer_leg);
                 else
                     cube([outer_depth, outer_width, height]);
 
             // Rear mounting pad
-            if (corner_type == "rounded" && backplate_corner_r > 0)
-                translate([cube_x, -cube_width / 2, 0])
-                    linear_extrude(height = cube_height, convexity = 10)
-                        // Clip to the pad: when the radius is larger than half the pad depth,
-                        // the corner circles would stick out in front of the pad as pillars.
-                        intersection() {
-                            square([cube_depth, cube_width]);
-                            union() {
-                                square([cube_depth - backplate_corner_r, cube_width]);
-                                translate([cube_depth - backplate_corner_r, backplate_corner_r])
-                                    square([backplate_corner_r, cube_width - 2 * backplate_corner_r]);
-                                translate([cube_depth - backplate_corner_r, backplate_corner_r])
-                                    circle(r = backplate_corner_r, $fn = 48);
-                                translate([cube_depth - backplate_corner_r, cube_width - backplate_corner_r])
-                                    circle(r = backplate_corner_r, $fn = 48);
-                            }
-                        }
+            // The rounded pad is cut from the shell's own outline, extended to the pad height, so its
+            // corners follow the shell wall exactly (same radius, centre and facets) without a step.
+            if (corner_type == "rounded")
+                intersection() {
+                    translate([outer_front_x, -outer_width / 2, 0])
+                        rounded_box(outer_depth, outer_width, cube_height, corner_radius, $fn = 48);
+                    translate([cube_x, -cube_width / 2, 0])
+                        cube([cube_depth, cube_width, cube_height]);
+                }
             else
                 translate([cube_x, -cube_width / 2, 0])
                     cube([cube_depth, cube_width, cube_height]);
@@ -1312,7 +1303,7 @@ module rectangular_bin() {
         translate([inner_cavity_front_x, -inner_width / 2, bottom_thickness_safe])
             if (corner_type == "rounded") {
                 inner_corner_r = max(1, corner_radius - min(side_wall_thickness, front_wall_thickness));
-                rounded_box(inner_depth, inner_width, inner_height + 0.01, inner_corner_r);
+                rounded_box(inner_depth, inner_width, inner_height + 0.01, inner_corner_r, $fn = 48);
             } else if (corner_type == "chamfered") {
                 inner_c = max(0.5, chamfer_outer_leg - min(side_wall_thickness, front_wall_thickness));
                 chamfered_box(inner_depth, inner_width, inner_height + 0.01, inner_c);
