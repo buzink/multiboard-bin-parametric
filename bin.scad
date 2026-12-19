@@ -1729,126 +1729,71 @@ module j_hook() {
 }
 
 // --- Multiboard snap connect module (from snapBackerGenerator.scad) ---
-module snapConnectBacker(offset = 0, holdingTolerance=1, multiboard_snap_type="normal", debug_heavy_faces=false, anchor=CENTER, spin=0, orient=UP){
-    attachable(anchor, spin, orient, size=[11.4465*2, 11.4465*2, 6.17+offset]){ 
-    //bumpout profile
-    bumpout = turtle([
-        "ymove", -2.237,
-        "turn", 40,
-        "move", 0.557,
-        "arcleft", 0.5, 50,
-        "ymove", 0.252
-        ]   );
-    cutoutSides = multiboard_snap_type == "normal" ? [RIGHT, BACK, LEFT, FWD] : [RIGHT, LEFT];
-    bumpoutSides = multiboard_snap_type == "normal" ? [RIGHT, BACK, LEFT, FWD] : [RIGHT, LEFT];
+// Original MultiBoard snap (same geometry as snapConnectBacker from the original MultiBoard
+// snap files, with offset = 0), built from plain OpenSCAD primitives. The BOSL2 version nests
+// attachable() calls several levels deep, which runs out of stack in Safari's WebAssembly build
+// of OpenSCAD ("Maximum call stack size exceeded"). Centered on the origin, front face at z = 3.1.
+mb_snap_r = 11.4465; // octagon circumradius of the snap base
+mb_snap_bumpout_profile = [[0, 0], [0, -2.237], [0.426687, -1.87897], [0.50197, -1.80033], [0.558447, -1.70725],
+                           [0.593441, -1.60416], [0.605293, -1.49595], [0.605293, -1.24395]];
+// Heavy-weight hook profile (v0..v8). Edge vi -> v(i+1) is face i+1 in debug mode.
+mb_snap_heavy_profile = [[-0.55, -0.28], [0.45, -0.18], [1.86, -0.75], [3.58, -2.55], [2.46, -3.6],
+                         [1.63, -4.56], [0.32, -1.95], [-1.56, -1.95], [0, 0.45]];
 
-    down(6.2/2+offset/2)
-    union(){
-    side_len = 2*11.4465*sin(22.5);
-    if (multiboard_snap_type == "moderate_weight")
-        back(11.4465*cos(22.5) + 0.425) up(0)
-            rotate([90,0,0])
-                rotate([0,90,0])
-                    linear_extrude(height=side_len, center=true, convexity=10)
-                        polygon(points=[
-                            [-0.425, 0],
-                            [0.425, 0],
-                            [-0.425, 2]
-                        ]);
-    if (multiboard_snap_type == "heavy_weight") {
-        // 2D hook profile vertices (v0..v8). Each edge vi->v(i+1) maps to face label i+1 in debug mode.
-        // Face 1: top lip, Face 2: nose shoulder, Face 3: outer drop, Face 4: lower nose,
-        // Face 5: belly bottom, Face 6: inner rise, Face 7: throat, Face 8: root rise, Face 9: rear cap.
-        heavy_profile = [
-            [-0.55, -0.28],      // v0: rear top lip start
-            [0.45, -0.18],       // v1: front top lip end
-            [1.86, -0.75],   // v2: shoulder break
-            [3.58, -2.55],   // v3: outer nose low point
-            [2.46, -3.6],    // v4: lower nose tip
-            [1.63, -4.56],    // v5: belly floor
-            [0.32, -1.95],   // v6: inner vertical step
-            [-1.56, -1.95],  // v7: throat back
-            [0, 0.45]    // v8: rear upper return
-        ];
-
-        back(11.4465*cos(22.5) + 1.425) down(2.4)
-            rotate([-90,0,0])
-                rotate([0,90,0]) {
+module mb_original_snap(holding_tolerance = 1, snap_type = "normal", debug_heavy_faces = false) {
+    sides = (snap_type == "normal") ? [0, 90, 180, 270] : [0, 180]; // bumpouts and cutouts
+    side_len = 2 * mb_snap_r * sin(22.5);
+    translate([0, 0, -3.1]) {
+        if (snap_type == "moderate_weight")
+            translate([0, mb_snap_r * cos(22.5) + 0.425, 0])
+                rotate([90, 0, 0]) rotate([0, 90, 0])
+                    linear_extrude(height = side_len, center = true, convexity = 10)
+                        polygon(points = [[-0.425, 0], [0.425, 0], [-0.425, 2]]);
+        if (snap_type == "heavy_weight")
+            translate([0, mb_snap_r * cos(22.5) + 1.425, -2.4])
+                rotate([-90, 0, 0]) rotate([0, 90, 0])
                     if (debug_heavy_faces) {
-                        // Same index as face number: edge i (vi->v(i+1)) uses face_colors[i] and label i+1.
                         face_colors = ["red", "orange", "yellow", "lime", "cyan", "deepskyblue", "blue", "magenta", "white"];
-                        color([0,0.6,0,0.45])
-                            linear_extrude(height=side_len, center=true, convexity=10)
-                                offset(r=0.36)
-                                    offset(delta=-0.36)
-                                        polygon(points=heavy_profile);
-
-                        for (i = [0:len(heavy_profile)-1]) {
-                            p1 = heavy_profile[i];
-                            p2 = heavy_profile[(i+1) % len(heavy_profile)];
-                            mid = [(p1[0]+p2[0])/2, (p1[1]+p2[1])/2];
-
-                            color(face_colors[i % len(face_colors)])
-                                linear_extrude(height=side_len, center=true, convexity=4)
+                        color([0, 0.6, 0, 0.45])
+                            linear_extrude(height = side_len, center = true, convexity = 10)
+                                offset(r = 0.36) offset(delta = -0.36) polygon(points = mb_snap_heavy_profile);
+                        for (i = [0:len(mb_snap_heavy_profile) - 1]) {
+                            p1 = mb_snap_heavy_profile[i];
+                            p2 = mb_snap_heavy_profile[(i + 1) % len(mb_snap_heavy_profile)];
+                            color(face_colors[i % len(face_colors)]) {
+                                linear_extrude(height = side_len, center = true, convexity = 4)
                                     hull() {
-                                        translate(p1) circle(r=0.08, $fn=12);
-                                        translate(p2) circle(r=0.08, $fn=12);
+                                        translate(p1) circle(r = 0.08, $fn = 12);
+                                        translate(p2) circle(r = 0.08, $fn = 12);
                                     }
-
-                            color(face_colors[i % len(face_colors)])
-                                translate([mid[0], mid[1], side_len/2 + 0.12])
-                                    linear_extrude(height=0.12)
-                                        text(str(i+1), size=0.75, halign="center", valign="center");
+                                translate([(p1[0] + p2[0]) / 2, (p1[1] + p2[1]) / 2, side_len / 2 + 0.12])
+                                    linear_extrude(height = 0.12)
+                                        text(str(i + 1), size = 0.75, halign = "center", valign = "center");
+                            }
                         }
                     } else {
-                        linear_extrude(height=side_len, center=true, convexity=10)
-                            offset(r=0.36)
-                                offset(delta=-0.36)
-                                    polygon(points=heavy_profile);
+                        linear_extrude(height = side_len, center = true, convexity = 10)
+                            offset(r = 0.36) offset(delta = -0.36) polygon(points = mb_snap_heavy_profile);
                     }
-                }
-    }
-    diff("remove")
-        //base
-            oct_prism(h = 4.23, r = 11.4465, anchor=BOT) {
-                //first bevel
-                attach(TOP, BOT, shiftout=-0.01) oct_prism(h = 1.97, r1 = 11.4465, r2 = 12.5125, $fn =8, anchor=BOT)
-                    //top - used as offset. Independen snap height is 2.2
-                    attach(TOP, BOT, shiftout=-0.01) oct_prism(h = offset, r = 12.9885, anchor=BOTTOM);
-                        //top bevel - not used when applied as backer
-                        //position(TOP) oct_prism(h = 0.4, r1 = 12.9985, r2 = 12.555, anchor=BOTTOM);
-            
-            //end base
-            //bumpouts
-            attach(bumpoutSides,LEFT, shiftout=-0.01) down(0.87) fwd(1) scale([1,1,holdingTolerance]) rot([0,0,90]) offset_sweep(path = bumpout, height=3);
-            //delete tools
-            //Bottom and side cutout - 2 cubes that form an L (cut from bottom and from outside) and then rotated around the side
-            tag("remove") 
-                                    align(BOTTOM, cutoutSides, inside=true, shiftout=0.01, inset = 1.6) 
-                                        cuboid([0.8,7.161,3.4], spin=cutoutSides[$idx]==RIGHT ? 0 : cutoutSides[$idx]==BACK ? 90 : cutoutSides[$idx]==LEFT ? 180 : 270)
-                        align(RIGHT, [TOP]) cuboid([0.8,7.161,1], anchor=BACK);
+        difference() {
+            union() {
+                // base and bevel (flat sides on the X and Y axes)
+                rotate(22.5) cylinder(h = 4.23, r = mb_snap_r, $fn = 8);
+                translate([0, 0, 4.22]) rotate(22.5) cylinder(h = 1.97, r1 = mb_snap_r, r2 = 12.5125, $fn = 8);
+                // bumpouts; holding_tolerance scales how far they stick out
+                for (a = sides)
+                    rotate(a) translate([mb_snap_r - 0.01, 2.5, 2.2335]) rotate([0, 90, 0])
+                        translate([0, -1, -0.87]) scale([1, 1, holding_tolerance]) rotate([0, -90, 90])
+                            linear_extrude(height = 3) polygon(mb_snap_bumpout_profile);
             }
-    }
-    children();
-    }
-
-    //octo_prism - module that creates an oct_prism with anchors positioned on the faces instead of the edges (as per cyl default for 8 sides)
-    module oct_prism(h, r=0, r1=0, r2=0, anchor=CENTER, spin=0, orient=UP) {
-        attachable(anchor, spin, orient, size=[max(r*2, r1*2, r2*2), max(r*2, r1*2, r2*2), h]){ 
-            down(h/2)
-            if (r != 0) {
-                // If r is provided, create a regular octagonal prism with radius r
-                rotate (22.5) cylinder(h=h, r1=r, r2=r, $fn=8) rotate (-22.5);
-            } else if (r1 != 0 && r2 != 0) {
-                // If r1 and r2 are provided, create an octagonal prism with different top and bottom radii
-                rotate (22.5) cylinder(h=h, r1=r1, r2=r2, $fn=8) rotate (-22.5);
-            } else {
-                echo("Error: You must provide either r or both r1 and r2.");
-            }  
-            children(); 
+            // L-shaped cutouts (from the bottom and from the outside) that let the bumpouts flex
+            for (a = sides)
+                rotate(a) {
+                    translate([mb_snap_r - 2.39, -3.5805, -0.01]) cube([0.8, 7.161, 3.4]);
+                    translate([mb_snap_r - 1.59, -3.5805, 2.39]) cube([0.8, 7.161, 1]);
+                }
         }
     }
-    
 }
 
 // --- MultiBoard Simplicity plate holes (measured from the official Medium and Large plates) ---
@@ -2163,7 +2108,7 @@ if (mounting_system == "pegs_round") {
         }
     }
 } else if (mounting_system == "snaps_multiboard") {
-    // multiboard snaps tiled on the cube wall using snapConnectBacker geometry
+    // multiboard snaps tiled on the cube wall
     for (col = [0:multiboard_snap_cols - 1]) {
         y_off = (col - (multiboard_snap_cols - 1) / 2) * multiboard_snap_spacing_x * back_mount_span_scale;
         for (row = [0:multiboard_snap_rows - 1]) {
@@ -2182,11 +2127,7 @@ if (mounting_system == "pegs_round") {
                     translate([cube_x + cube_depth + multiboard_snap_depth / 2, y_off, z_off])
                         rotate([90, 0, 0])
                             rotate([0, -90, 0])
-                                snapConnectBacker(
-                                    offset = 0,
-                                    holdingTolerance = holdingTolerance,
-                                    multiboard_snap_type = snap_type,
-                                    debug_heavy_faces = debug_heavy_fases);
+                                mb_original_snap(holdingTolerance, snap_type, debug_heavy_fases);
                 cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
             }
         }
