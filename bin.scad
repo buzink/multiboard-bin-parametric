@@ -1289,14 +1289,19 @@ module rectangular_bin() {
             if (corner_type == "rounded" && backplate_corner_r > 0)
                 translate([cube_x, -cube_width / 2, 0])
                     linear_extrude(height = cube_height, convexity = 10)
-                        union() {
-                            square([cube_depth - backplate_corner_r, cube_width]);
-                            translate([cube_depth - backplate_corner_r, backplate_corner_r])
-                                square([backplate_corner_r, cube_width - 2 * backplate_corner_r]);
-                            translate([cube_depth - backplate_corner_r, backplate_corner_r])
-                                circle(r = backplate_corner_r, $fn = 48);
-                            translate([cube_depth - backplate_corner_r, cube_width - backplate_corner_r])
-                                circle(r = backplate_corner_r, $fn = 48);
+                        // Clip to the pad: when the radius is larger than half the pad depth,
+                        // the corner circles would stick out in front of the pad as pillars.
+                        intersection() {
+                            square([cube_depth, cube_width]);
+                            union() {
+                                square([cube_depth - backplate_corner_r, cube_width]);
+                                translate([cube_depth - backplate_corner_r, backplate_corner_r])
+                                    square([backplate_corner_r, cube_width - 2 * backplate_corner_r]);
+                                translate([cube_depth - backplate_corner_r, backplate_corner_r])
+                                    circle(r = backplate_corner_r, $fn = 48);
+                                translate([cube_depth - backplate_corner_r, cube_width - backplate_corner_r])
+                                    circle(r = backplate_corner_r, $fn = 48);
+                            }
                         }
             else
                 translate([cube_x, -cube_width / 2, 0])
