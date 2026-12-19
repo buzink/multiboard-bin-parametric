@@ -45,7 +45,7 @@ FONT_CANDIDATES = [  # (path, index of the regular weight); first one that loads
 BASE = {"inner_width": "94", "inner_depth": "80", "inner_height": "40"}
 # Camera (rotation x, rotation z): looking into the bin from the front-top, 90 = back, -90 = front.
 VIEW_INTO = (55, -90)
-VIEW_NOTCH = (45, -70)  # steep, so the floor slot of an extended notch shows
+VIEW_NOTCH = (40, -70)  # steep, so the floor slot of an extended notch shows
 VIEW_FRONT_LEFT = (58, -62)
 VIEW_BELOW = (135, -90)
 
@@ -55,8 +55,8 @@ TOPICS: dict[str, tuple] = {
     "notch": ("Notch", 2, [
         ("No notch", VIEW_NOTCH, {}, {}),
         ("Notch", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "false"}, {}),
-        ("Notch + extension", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "true", "extended_notch_depth": "20"}, {}),
-        ("Wide notch, long extension", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "true", "notch_width": "60", "extended_notch_depth": "40"}, {}),
+        ("Notch + extension", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "true", "extended_notch_depth": "50"}, {}),
+        ("Wide notch, long extension", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "true", "notch_width": "60", "extended_notch_depth": "70"}, {}),
     ]),
     "bottom-types": ("Bottom types", 2, [
         (label, (40, -90), {"inner_height": "12", "bottom_type": f'"{kind}"'}, {})
@@ -74,7 +74,7 @@ TOPICS: dict[str, tuple] = {
     "corners": ("Corners", 2, [
         ("Square", (50, -90), {"inner_height": "20", "corner_type": '"square"'}, {}),
         ("Rounded", (50, -90), {"inner_height": "20", "corner_type": '"rounded"', "corner_radius": "4"}, {}),
-        ("Large radius", (50, -90), {"inner_height": "20", "corner_type": '"rounded"', "corner_radius": "12"}, {}),
+        ("Rounded, larger radius", (50, -90), {"inner_height": "20", "corner_type": '"rounded"', "corner_radius": "12"}, {}),
         ("Chamfered", (50, -90), {"inner_height": "20", "corner_type": '"chamfered"', "corner_radius": "8"}, {}),
     ]),
     "walls": ("Wall types", 3, [
@@ -114,21 +114,44 @@ def scad_source(cut_z: float | None) -> Path:
     return out
 
 
-def render(scad: Path, png: Path, camera: tuple[float, float], overrides: dict[str, str]) -> None:
-    cmd = [
-        "openscad", "--backend=manifold", "-o", str(png), "--render", "--autocenter", "--viewall",
-        "--colorscheme=Cornfield", f"--camera=0,0,0,{camera[0]},0,{camera[1]},0", f"--imgsize={RENDER_SIZE}",
-    ]
-    for name, value in overrides.items():
-        cmd += ["-D", f"{name}={value}"]
+def run_openscad(cmd: list[str], name: str) -> None:
     result = None
     for _ in range(3):  # OpenSCAD segfaults now and then on PNG output; retry on a crash
-        result = subprocess.run(cmd + [str(scad)], capture_output=True, text=True)
+        result = subprocess.run(cmd, capture_output=True, text=True)
         if result.returncode >= 0:
             break
     log = result.stdout + result.stderr
     if result.returncode != 0 or "WARNING" in log or "ERROR" in log:
-        raise SystemExit(f"Render of {png.name} failed:\n{log}")
+        raise SystemExit(f"Render of {name} failed:\n{log}")
+
+
+# Topics rendered straight from bin.scad. There the green back-face color shows through the wall
+# holes on every tile alike, which makes the wall patterns easy to see.
+DIRECT_TOPICS = {"walls"}
+
+
+def render(scad: Path, png: Path, camera: tuple[float, float], overrides: dict[str, str], via_stl: bool = True) -> None:
+    """Export the variant to STL first and render that: a direct render of bin.scad shows some
+    inner faces in Cornfield's green back-face color, which made the tiles differ in color."""
+    if not via_stl:
+        cmd = ["openscad", "--backend=manifold", "-o", str(png), "--render", "--autocenter", "--viewall",
+               "--colorscheme=Cornfield", f"--camera=0,0,0,{camera[0]},0,{camera[1]},0", f"--imgsize={RENDER_SIZE}"]
+        for name, value in overrides.items():
+            cmd += ["-D", f"{name}={value}"]
+        run_openscad(cmd + [str(scad)], png.name)
+        return
+    stl = png.with_suffix(".stl")
+    cmd = ["openscad", "--backend=manifold", "-o", str(stl)]
+    for name, value in overrides.items():
+        cmd += ["-D", f"{name}={value}"]
+    run_openscad(cmd + [str(scad)], stl.name)
+    wrapper = png.with_suffix(".scad")
+    wrapper.write_text(f'import("{stl}");\n')
+    run_openscad([
+        "openscad", "--backend=manifold", "-o", str(png), "--render", "--autocenter", "--viewall",
+        "--colorscheme=Cornfield", f"--camera=0,0,0,{camera[0]},0,{camera[1]},0", f"--imgsize={RENDER_SIZE}",
+        str(wrapper),
+    ], png.name)
 
 
 def crop_to_content(image: Image.Image) -> Image.Image:
@@ -172,7 +195,7 @@ def make_topic(topic: str) -> Path:
     background = (255, 255, 229)
     for index, (label, camera, overrides, extra) in enumerate(tiles):
         png = RAW_DIR / f"{topic}_{index + 1}.png"
-        render(scad_source(extra.get("cut_z")), png, camera, {**BASE, **overrides})
+        render(scad_source(extra.get("cut_z")), png, camera, {**BASE, **overrides}, via_stl=topic not in DIRECT_TOPICS)
         with Image.open(png) as raw:
             raw = raw.convert("RGB")
             background = raw.getpixel((0, 0))
