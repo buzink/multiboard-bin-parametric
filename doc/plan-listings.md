@@ -8,9 +8,11 @@ for *Customize* (connector fixed, other tweak tabs hidden), 16 ready-to-print 3M
 rendered profile images, listing renders and a description.
 
 Status 2026-12-19: preparation done, except the real photos (step 4, user). Nothing is
-uploaded to MakerWorld yet: the round tray listings use the daily slice limit first, and the
-user starts the uploads (step 6 and on) in a new session once the round tray listings are
-done. The user's answers to the open questions are at the end of this file.
+uploaded to MakerWorld yet. **Priority (user, 2026-12-19):** the Simplicity snaps and
+PegClicks bin listings (steps 6 and 7) go before the remaining round tray listings, as soon
+as the real photos are in and the daily slice limit allows it. The other bin listings
+(step 8 and on) come after the remaining round tray listings. The user's answers to the open
+questions are at the end of this file.
 
 ## How to run this plan
 
@@ -32,8 +34,8 @@ Then:
 7. End with a short summary in Dutch: what was done, what was checked, what is next.
 
 MakerWorld slices every uploaded 3MF and stops after about 42 slices per day, so upload
-at most **2 listings per day** (32 slices), and only on days the round tray listings do
-not use the limit.
+at most **2 listings per day** (32 slices), shared with the round tray listings. Steps 6 and
+7 (snaps and PegClicks) together fill one day.
 
 ## Size matrix
 
@@ -185,8 +187,9 @@ listings (as in the round tray).
 
 ### 6-16. Upload one listing per step (at most 2 per day)
 
-The user starts these steps in a new session once the round tray listings are done,
-snaps and PegClicks first. Each step: new MakerWorld draft with everything from the general
+Snaps and PegClicks (steps 6 and 7) go first, before the remaining round tray listings,
+on one day once the real photos are in. Steps 8-16 follow after the remaining round tray
+listings. Each step: new MakerWorld draft with everything from the general
 criteria (see the [MakerWorld procedure](#makerworld-procedure)); ask the user, then
 publish. Push `main` again first if the descriptions changed since step 5.
 
