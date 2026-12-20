@@ -445,16 +445,19 @@ skadis_spacing_x = (mounting_system == "hooks_skadis") ? fitting_pitch(skadis_ba
 skadis_spacing_z = (mounting_system == "hooks_skadis") ? fitting_pitch(skadis_base_rows, skadis_top_row_anchor_z - skadis_hook_bottom_extent) : peg_spacing_effective;
 skadis_cols = max(mount_cols(back_mount_width, skadis_hook_width, skadis_spacing_x), min(1, mount_cols(cube_width, skadis_hook_width, skadis_spacing_x)));
 skadis_mid_z = cube_height / 2;
-// Width the protruding back mounts span. The back corners round off less when even a single
-// mount does not fit on the flat part of the back face (e.g. a 25 mm wide openGrid bin).
+// Width the back mounts span, protruding or cut into the back block. The back corners round off
+// less when even a single mount does not fit on the flat part of the back face (e.g. a 25 mm wide
+// openGrid bin), so the rounding still starts fitting_edge_clearance away from the outer mounts.
 back_mount_extent =
     (mounting_system == "snaps_multiboard") ? (multiboard_snap_cols - 1) * multiboard_snap_spacing_x * back_mount_span_scale + multiboard_snap_size :
     (mounting_system == "opengrid_snap") ? (opengrid_snap_cols - 1) * opengrid_snap_spacing_x * back_mount_span_scale + og_snap_width :
     (mounting_system == "hooks_skadis") ? (skadis_cols - 1) * skadis_spacing_x * back_mount_span_scale + skadis_hook_width :
     (mounting_system == "push_fit_multiboard") ? (push_fit_cols - 1) * push_fit_spacing_x * back_mount_span_scale + push_fit_diameter :
-    (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard") ? (peg_cols - 1) * peg_spacing_x * back_mount_span_scale + peg_like_mount_d :
+    (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard" || mounting_system == "multiconnect") ? (peg_cols - 1) * peg_spacing_x * back_mount_span_scale + peg_like_mount_w :
+    (mounting_system == "rails_lite_multibin") ? (rail_cols - 1) * rail_spacing_x * back_mount_span_scale + rail_back_width :
+    (mounting_system == "screws") ? (screw_cols - 1) * screw_spacing_x * back_mount_span_scale + screw_head_hole_width :
     0;
-back_corner_r = (corner_type == "rounded" && rounded_corners == "all") ? min(corner_radius, max(0, (cube_width - back_mount_extent) / 2)) : 0;
+back_corner_r = (corner_type == "rounded" && rounded_corners == "all") ? min(corner_radius, max(0, (cube_width - back_mount_extent) / 2 - fitting_edge_clearance)) : 0;
 // Maximum row count when the top row keeps its clearance and the lowest hook stays above the bottom.
 skadis_rows = (skadis_cols > 0) ? max(1, floor((skadis_top_row_anchor_z - skadis_hook_bottom_extent) / skadis_spacing_z) + 1) : 0;
 // Single row stays centred unless that would violate the top clearance; multi-row layouts anchor the top row.
