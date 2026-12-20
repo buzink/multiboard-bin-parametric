@@ -28,6 +28,13 @@
             "inner_height": "20",
             "bottom_type": "solid",
             "magnets": "6"
+        },
+        "Pliers hanger": {
+            "inner_width": "50",
+            "inner_depth": "60",
+            "inner_height": "15",
+            "bottom_type": "none",
+            "magnets": "0"
         }
     }
 }
