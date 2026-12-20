@@ -69,6 +69,34 @@
             ]
           }
         ],
+        "group:MultiBoard plates": [
+          {
+            "mounting_system": [
+              "pegs_multiboard",
+              "snaps_multiboard"
+            ]
+          },
+          {
+            "bottom_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "left_wall_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "right_wall_type": [
+              "multiboard"
+            ]
+          },
+          {
+            "front_wall_type": [
+              "multiboard"
+            ]
+          }
+        ],
         "multiboard_generation": [
           {
             "mounting_system": [

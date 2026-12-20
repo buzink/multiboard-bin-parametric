@@ -30,11 +30,16 @@ peg_spacing      = 0;
 // Mounting system
 mounting_system = "snaps_multiboard"; // [pegs_round:Round pegs, pegs_multiboard:Multiboard pegs, push_fit_multiboard:Push-fit MultiBoard (original plates only), snaps_multiboard:MultiBoard snaps, hooks_skadis:SKADIS hooks, opengrid_snap:openGrid snap, rails_lite_multibin:Multibin Lite rails, multiconnect:Multiconnect slots, screws:Screws]
 
-// MultiBoard plate generation for snaps, pegs and MultiBoard bottom and walls. Simplicity plates (Dec 2026+) need the new parts. Push-fit still uses the original geometry.
-multiboard_generation = "simplicity"; // [simplicity:Simplicity (Dec 2026+), original:Original]
-
 // Number of fittings for the selected mounting system: minimum (widest pitch, at least 3 fittings where possible), normal (default pitch doubled for the mounting systems that use it) or maximum (default pitch)
 number_of_fittings = "normal"; // [minimum:Minimum, normal:Normal, maximum:Maximum]
+
+/* [MultiBoard plates] */
+
+// MultiBoard plate generation for the MultiBoard snaps and pegs mounting systems and for MultiBoard bottoms and walls. Simplicity plates (Dec 2026+) need the new parts. Push-fit still uses the original geometry.
+multiboard_generation = "simplicity"; // [simplicity:Simplicity (Dec 2026+), original:Original]
+
+// Hole grid of MultiBoard bottoms and walls on Simplicity plates: Medium (25 mm snap holes) or Large (50 mm snap holes). Simplicity MultiBoard bottoms and walls are always 6.2 mm thick.
+multiboard_plate_grid = "medium"; // [medium:Medium (25 mm),large:Large (50 mm)]
 
 /* [Notch] */
 
@@ -65,9 +70,6 @@ rounded_corners = "all"; // [all:All corners,front:Front two corners only]
 
 // Choose your preferred bottom type
 bottom_type = "solid"; // [solid:Solid,honeycomb:Honeycomb,perforated:Perforated,multiboard:Multiboard,none:No bottom]
-
-// Hole grid of MultiBoard bottoms and walls on Simplicity plates: Medium (25 mm snap holes) or Large (50 mm snap holes). Simplicity MultiBoard bottoms and walls are always 6.2 mm thick.
-multiboard_plate_grid = "medium"; // [medium:Medium (25 mm),large:Large (50 mm)]
 
 /* [Walls] */
 
