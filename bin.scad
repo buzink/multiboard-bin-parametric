@@ -335,7 +335,9 @@ back_mount_span_scale = (outer_width > 0) ? cube_width / outer_width : 1;
 // Mounts are placed on the flat part of a wall only: rounded corners take corner_radius off
 // each end. The spacing scale stays chamfer-only, so rounded bins keep the grid pitch.
 rounded_mount_inset = (corner_type == "rounded") ? corner_radius : 0;
-back_mount_width = max(0, cube_width - 2 * rounded_mount_inset);
+// The back wall only keeps that inset when its corners are rounded; square back corners leave the full width.
+back_mount_inset = (corner_type == "rounded" && rounded_corners == "all") ? corner_radius : 0;
+back_mount_width = max(0, cube_width - 2 * back_mount_inset);
 front_mount_span = max(0, outer_width - 2 * chamfer_back_inset - 2 * rounded_mount_inset);
 front_mount_span_scale = (outer_width > 0) ? (outer_width - 2 * chamfer_back_inset) / outer_width : 1;
 side_mount_span = max(0, outer_depth - 2 * chamfer_back_inset - 2 * rounded_mount_inset);
