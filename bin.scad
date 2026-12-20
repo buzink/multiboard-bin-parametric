@@ -351,11 +351,13 @@ cube_depth     = back_wall_thickness;
 max_fitting_distance = 180;
 // Pitch for a row or column of fittings. span is the length the fittings are spread over, extent the
 // part of each fitting that the count formula adds to the pitch (0 for snaps, pins and rails).
-// minimum uses the fewest fittings (at least 2) whose spacing stays within max_fitting_distance;
+// minimum uses the fewest fittings (at least 2) whose spacing stays within max_fitting_distance,
+// rounded down to a multiple of the default pitch so every fitting lands on a board hole;
 // normal doubles the pitch once there are at least 3 fittings, maximum keeps the default pitch.
 function min_fitting_pitch(span, extent) =
-    let(n = max(2, ceil((span - extent) / max_fitting_distance) + 1))
-    max(peg_spacing_effective, span / (n - 1) - extent);
+    let(n = max(2, ceil((span - extent) / max_fitting_distance) + 1),
+        spread = span / (n - 1) - extent)
+    max(peg_spacing_effective, floor(spread / peg_spacing_effective + 1e-6) * peg_spacing_effective);
 function fitting_pitch(base_cols, span, extent = 0) =
     (number_of_fittings == "maximum") ? peg_spacing_effective :
     (number_of_fittings == "minimum") ? min_fitting_pitch(span, extent) :
