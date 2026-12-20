@@ -171,13 +171,17 @@ listings (as in the round tray).
 
 ### 4. Real photos (user)
 
-- [ ] The user prints a few bins and takes 3 real photos (front on the board, front,
+- [x] The user prints a few bins and takes 3 real photos (front on the board, front,
   filled), like the round tray's `images/photos/`. The same 3 photos go on every listing.
   Put them in `images/photos/` with the names `front-on-board.jpeg`, `front.jpeg`,
   `front-filled.jpeg`, then run `.venv/bin/python tools/render_listing_images.py <key>` for
   every key (or `tools/build_all_listings.sh`) so they are copied into each listing folder,
   and check the contact sheets.
-  - Result:
+  - Result: 2026-12-20: the user supplied the 3 photos (bin on the board, bin filled with a
+    coffee bag, empty bin on wood), copied to `images/photos/front-on-board.jpeg`,
+    `front-filled.jpeg` and `front.jpeg`. `render_listing_images.py` run for all 11 keys (no
+    errors). Checked the snaps contact sheet: photo first, back-angle render second, then the
+    other photos, renders and infographics. The 11 MakerWorld drafts are not made yet (step 6+).
 
 ### 5. Push the descriptions
 
