@@ -64,7 +64,7 @@ rounded_corners = "all"; // [all:All corners,front:Front two corners only]
 /* [Bottom] */
 
 // Choose your preferred bottom type
-bottom_type = "solid"; // [solid:Solid,honeycomb:Honeycomb,perforated:Perforated,multiboard:Multiboard]
+bottom_type = "solid"; // [solid:Solid,honeycomb:Honeycomb,perforated:Perforated,multiboard:Multiboard,none:No bottom]
 
 // Hole grid of MultiBoard bottoms and walls on Simplicity plates: Medium (25 mm snap holes) or Large (50 mm snap holes). Simplicity MultiBoard bottoms and walls are always 6.2 mm thick.
 multiboard_plate_grid = "medium"; // [medium:Medium (25 mm),large:Large (50 mm)]
@@ -213,7 +213,9 @@ effective_magnets = (bottom_type == "solid") ? magnets : 0;
 magnet_min_bottom = (effective_magnets == 0) ? 0 :
                     (magnet_mounting == "enclosed") ? magnet_cav_h + magnet_embed_depth + 0.2 :
                     /* top / bottom */                magnet_cav_h + 0.2;
-bottom_thickness_safe = (bottom_type == "multiboard" && multiboard_simplicity_walls) ? multiboard_simplicity_plate_thickness :
+// "No bottom" has no floor at all, so the walls run from z = 0 and the cavity is open at the bottom.
+bottom_thickness_safe = (bottom_type == "none") ? 0 :
+                        (bottom_type == "multiboard" && multiboard_simplicity_walls) ? multiboard_simplicity_plate_thickness :
                         (effective_magnets > 0) ? max(bottom_thickness, magnet_min_bottom) : bottom_thickness;
 height         = inner_height + bottom_thickness_safe;
 peg_spacing_default =

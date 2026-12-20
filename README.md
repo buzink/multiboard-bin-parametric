@@ -12,7 +12,7 @@ Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, wr
 - **Fitting spacing:** default per mounting system, custom, or maximized
 - **Front notch:** straight opening in the front wall down to the bottom, optionally extended as a slot into the bottom
 - **Corners:** square, rounded or chamfered
-- **Bottom:** solid, honeycomb, perforated or MultiBoard
+- **Bottom:** solid, honeycomb, perforated, MultiBoard or no bottom (`none`: open floor, for hanging tools such as pliers)
 - **Walls:** left, right and front each solid, honeycomb, perforated, MultiBoard, Multibin Lite rails, Multiconnect slots, screws or magnets
 - **Magnets:** in the bottom, with the pocket open at the bottom or top, or enclosed
 
