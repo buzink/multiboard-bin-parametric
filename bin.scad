@@ -58,6 +58,9 @@ corner_type = "rounded"; // [square:Square,rounded:Rounded,chamfered:Chamfered]
 // Radius of rounded / chamfer corners in mm (only used when corner_type is not square)
 corner_radius = 4; // [1:0.5:20]
 
+// Which corners are rounded: all four, or only the two front corners (the back corners stay square)
+rounded_corners = "all"; // [all:All corners,front:Front two corners only]
+
 /* [Bottom] */
 
 // Choose your preferred bottom type
@@ -412,7 +415,7 @@ back_mount_extent =
     (mounting_system == "push_fit_multiboard") ? (push_fit_cols - 1) * push_fit_spacing_x * back_mount_span_scale + push_fit_diameter :
     (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard") ? (peg_cols - 1) * peg_spacing_x * back_mount_span_scale + peg_like_mount_d :
     0;
-back_corner_r = (corner_type == "rounded") ? min(corner_radius, max(0, (cube_width - back_mount_extent) / 2)) : 0;
+back_corner_r = (corner_type == "rounded" && rounded_corners == "all") ? min(corner_radius, max(0, (cube_width - back_mount_extent) / 2)) : 0;
 skadis_top_row_anchor_z = cube_height - skadis_top_offset_from_cube_top - skadis_hook_lower_height;
 // Maximum row count when the top row keeps its clearance and the lowest hook stays above the bottom.
 skadis_rows = (skadis_cols > 0) ? max(1, floor((skadis_top_row_anchor_z - skadis_hook_bottom_extent) / skadis_spacing_z) + 1) : 0;

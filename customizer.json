@@ -122,6 +122,11 @@
             ]
           }
         },
+        "rounded_corners": {
+          "corner_type": [
+            "rounded"
+          ]
+        },
         "multiboard_plate_grid": [
           {
             "bottom_type": [
