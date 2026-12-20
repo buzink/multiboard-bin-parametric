@@ -23,14 +23,14 @@ wall_thickness   = 3;
 bottom_thickness = 3;
 
 /* [Mounting system] */
-
-// Centre-to-centre distance between fittings in mm. Set to 0 to use the default for the selected mounting system. A distance set here wins over the number of fittings setting.
+// Base distance between fittings in mm, used by the number of fittings setting (maximum: this distance, normal: twice this distance, minimum: a multiple of it). Set to 0 to use the default for the selected mounting system.
+// Centre-to-centre distance between fittings in mm. Set to 0 to use the default for the selected mounting system.
 peg_spacing      = 0;
 
 // Mounting system
 mounting_system = "snaps_multiboard"; // [pegs_round:Round pegs, pegs_multiboard:Multiboard pegs, push_fit_multiboard:Push-fit MultiBoard (original plates only), snaps_multiboard:MultiBoard snaps, hooks_skadis:SKADIS hooks, opengrid_snap:openGrid snap, rails_lite_multibin:Multibin Lite rails, multiconnect:Multiconnect slots, screws:Screws]
 
-// Number of fittings for the selected mounting system: minimum (as few fittings as possible, at least 2, with no spacing wider than the maximum distance), normal (default pitch doubled for the mounting systems that use it) or maximum (default pitch). Only used when the fitting spacing is 0.
+// Number of fittings for the selected mounting system: minimum (as few fittings as possible, at least 2, with no spacing wider than the maximum distance), normal (default pitch doubled for the mounting systems that use it) or maximum (default pitch)
 number_of_fittings = "normal"; // [minimum:Minimum, normal:Normal, maximum:Maximum]
 
 /* [MultiBoard plates] */
@@ -352,15 +352,13 @@ max_fitting_distance = 180;
 // Pitch for a row or column of fittings. span is the length the fittings are spread over, extent the
 // part of each fitting that the count formula adds to the pitch (0 for snaps, pins and rails).
 // minimum uses the fewest fittings (at least 2) whose spacing stays within max_fitting_distance,
-// rounded down to a multiple of the default pitch so every fitting lands on a board hole;
+// rounded down to a multiple of the base pitch (peg_spacing_effective: the set spacing or the default) so every fitting lands on a board hole;
 // normal doubles the pitch once there are at least 3 fittings, maximum keeps the default pitch.
-// A spacing set by the user (peg_spacing > 0) is used as is, whatever number_of_fittings says.
 function min_fitting_pitch(span, extent) =
     let(n = max(2, ceil((span - extent) / max_fitting_distance) + 1),
         spread = span / (n - 1) - extent)
     max(peg_spacing_effective, floor(spread / peg_spacing_effective + 1e-6) * peg_spacing_effective);
 function fitting_pitch(base_cols, span, extent = 0) =
-    (peg_spacing > 0) ? peg_spacing :
     (number_of_fittings == "maximum") ? peg_spacing_effective :
     (number_of_fittings == "minimum") ? min_fitting_pitch(span, extent) :
     (base_cols >= 3) ? 2 * peg_spacing_effective :
