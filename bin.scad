@@ -24,13 +24,13 @@ bottom_thickness = 3;
 
 /* [Mounting system] */
 
-// Centre-to-centre distance between fittings in mm. Set to 0 to use the default for the selected mounting system.
+// Centre-to-centre distance between fittings in mm. Set to 0 to use the default for the selected mounting system. A distance set here wins over the number of fittings setting.
 peg_spacing      = 0;
 
 // Mounting system
 mounting_system = "snaps_multiboard"; // [pegs_round:Round pegs, pegs_multiboard:Multiboard pegs, push_fit_multiboard:Push-fit MultiBoard (original plates only), snaps_multiboard:MultiBoard snaps, hooks_skadis:SKADIS hooks, opengrid_snap:openGrid snap, rails_lite_multibin:Multibin Lite rails, multiconnect:Multiconnect slots, screws:Screws]
 
-// Number of fittings for the selected mounting system: minimum (as few fittings as possible, at least 2, with no spacing wider than the maximum distance), normal (default pitch doubled for the mounting systems that use it) or maximum (default pitch)
+// Number of fittings for the selected mounting system: minimum (as few fittings as possible, at least 2, with no spacing wider than the maximum distance), normal (default pitch doubled for the mounting systems that use it) or maximum (default pitch). Only used when the fitting spacing is 0.
 number_of_fittings = "normal"; // [minimum:Minimum, normal:Normal, maximum:Maximum]
 
 /* [MultiBoard plates] */
@@ -354,11 +354,13 @@ max_fitting_distance = 180;
 // minimum uses the fewest fittings (at least 2) whose spacing stays within max_fitting_distance,
 // rounded down to a multiple of the default pitch so every fitting lands on a board hole;
 // normal doubles the pitch once there are at least 3 fittings, maximum keeps the default pitch.
+// A spacing set by the user (peg_spacing > 0) is used as is, whatever number_of_fittings says.
 function min_fitting_pitch(span, extent) =
     let(n = max(2, ceil((span - extent) / max_fitting_distance) + 1),
         spread = span / (n - 1) - extent)
     max(peg_spacing_effective, floor(spread / peg_spacing_effective + 1e-6) * peg_spacing_effective);
 function fitting_pitch(base_cols, span, extent = 0) =
+    (peg_spacing > 0) ? peg_spacing :
     (number_of_fittings == "maximum") ? peg_spacing_effective :
     (number_of_fittings == "minimum") ? min_fitting_pitch(span, extent) :
     (base_cols >= 3) ? 2 * peg_spacing_effective :
