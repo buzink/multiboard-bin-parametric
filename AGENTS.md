@@ -4,6 +4,7 @@ This ecosystem produces production-grade, FDM-printable OpenSCAD models.
 
 ## AI agent Guidelines
 - **TDD Requirement:** AI agents must render the updated code iteratively. Always render each mounting method. Code is only finished when each mounting method renders without errors or warnings.
+- **Fitting check:** After every change to `bin.scad`, run `python3 tools/check_fittings.py` (about 1 minute). It checks the fitting layout rules (grid pitch, number of fittings, 3 mm edge clearance) and renders every mounting system. Code is only finished when it passes; add a case to it when a new rule or bug comes up.
 - **Visual Evidence:** The QA Agent MUST capture a screenshot for final verification.
 - **American English:** Always use American English for spelling.
 
