@@ -58,9 +58,10 @@ TOPICS: dict[str, tuple] = {
         ("Notch + extension", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "true", "extended_notch_depth": "50"}, {}),
         ("Wide notch, long extension", VIEW_NOTCH, {"notch_enabled": "true", "extend_notch": "true", "notch_width": "60", "extended_notch_depth": "70"}, {}),
     ]),
-    "bottom-types": ("Bottom types", 2, [
+    "bottom-types": ("Bottom types", 3, [
         (label, (40, -90), {"inner_height": "12", "bottom_type": f'"{kind}"'}, {})
-        for label, kind in [("Solid", "solid"), ("Holes", "perforated"), ("MultiBoard", "multiboard"), ("Honeycomb", "honeycomb")]
+        for label, kind in [("Solid", "solid"), ("Holes", "perforated"), ("MultiBoard", "multiboard"),
+                            ("Honeycomb", "honeycomb"), ("No bottom", "none")]
     ]),
     "magnets": ("Magnets", 3, [
         ("No magnet", VIEW_INTO, {"inner_height": "20"}, {}),
