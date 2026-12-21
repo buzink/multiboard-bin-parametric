@@ -98,6 +98,9 @@ lid_clearance = 0.25; // [0:0.05:1]
 // Thickness of the lid's top plate (mm)
 lid_thickness = 2; // [1:0.2:6]
 
+// Add a small grip tab to the front edge of the lid, to push it off with a thumb
+lid_tab = true;
+
 // How far the skirt under the lid reaches into the bin (mm)
 lid_skirt_depth = 5; // [2:0.5:20]
 
@@ -502,7 +505,7 @@ lid_skirt_thickness = 1.6;                 // four 0.4 mm lines
 lid_tab_width_max = 15;                    // grip tab on the front edge of the top plate
 // Narrow bins: the tab stays on the straight part of the front edge.
 lid_tab_width = max(4, min(lid_tab_width_max, outer_width - 2 * ((corner_type == "rounded") ? corner_radius : (corner_type == "chamfered") ? chamfer_outer_leg : 0)));
-lid_tab_length = 4;                        // how far the tab sticks out in front of the bin
+lid_tab_length = lid_tab ? 4 : 0;          // how far the tab sticks out in front of the bin
 lid_gap = 5;                               // gap between the bin and the lid on the print bed
 lid_has_raised_back = cube_height > height + 0.001;
 lid_plate_back_x = lid_has_raised_back ? inner_cavity_back_x - lid_clearance : outer_back_x;
@@ -1801,13 +1804,15 @@ module lid() {
                 translate([outer_front_x - 1, -outer_width / 2 - 1])
                     square([lid_plate_back_x - outer_front_x + 1, outer_width + 2]);
             }
-            tab_r = min(2, lid_tab_length / 2);
-            hull()
-                for (y = [-1, 1])
-                    translate([outer_front_x - lid_tab_length + tab_r, y * (lid_tab_width / 2 - tab_r)])
-                        circle(r = tab_r, $fn = 24);
-            translate([outer_front_x - lid_tab_length + tab_r, -lid_tab_width / 2])
-                square([lid_tab_length - tab_r + 1, lid_tab_width]);
+            if (lid_tab) {
+                tab_r = min(2, lid_tab_length / 2);
+                hull()
+                    for (y = [-1, 1])
+                        translate([outer_front_x - lid_tab_length + tab_r, y * (lid_tab_width / 2 - tab_r)])
+                            circle(r = tab_r, $fn = 24);
+                translate([outer_front_x - lid_tab_length + tab_r, -lid_tab_width / 2])
+                    square([lid_tab_length - tab_r + 1, lid_tab_width]);
+            }
         }
     // Skirt: a thin ring along the cavity wall, lid_clearance smaller per side. It overlaps the
     // top plate by 0.01 mm so both parts form one solid.

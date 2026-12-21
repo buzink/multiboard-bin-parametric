@@ -18,11 +18,11 @@ setting, width, corner type and fitting spacing, and checks these rules:
 Part 2 renders every mounting system once and fails on any OpenSCAD warning or error.
 
 Part 3 renders the bin with the lid on for every corner type, for a low bin (with a raised
-back), a tall bin and a deep bin, and checks the lid's size:
+back, with and without the grip tab), a tall bin and a deep bin, and checks the lid's size:
 
 - the top plate is as wide as the bin's outside;
 - the top plate covers the whole depth on tall bins, and on low bins stops lid_clearance in
-  front of the raised back (plus the grip tab at the front);
+  front of the raised back (plus the grip tab at the front, when lid_tab is on);
 - the skirt is lid_clearance smaller per side than the cavity;
 - the lid lies upside down on the bed, along the bin's shorter side, without touching the bin.
 Exits with status 1 when a check fails.
@@ -64,10 +64,11 @@ echo(str("LAYOUT ", peg_spacing_effective, " ", c[0], " ", c[1], " ", c[2], " ",
 
 
 LID_CORNERS = ["square", "rounded", "chamfered"]
-LID_BINS = {  # name: (inner_width, inner_depth, inner_height)
-    "low": (200, 40, 15),
-    "tall": (120, 60, 60),
-    "deep": (60, 150, 15),
+LID_BINS = {  # name: (inner_width, inner_depth, inner_height, grip tab)
+    "low": (200, 40, 15, True),
+    "low-no-tab": (200, 40, 15, False),
+    "tall": (120, 60, 60, True),
+    "deep": (60, 150, 15, True),
 }
 LID_TOL = 0.02  # mm; rounding of the STL coordinates
 
@@ -149,12 +150,13 @@ def bbox(points):
 
 
 def check_lid(lid_file, out_dir, corner, bin_name):
-    width, depth, inner_height = LID_BINS[bin_name]
+    width, depth, inner_height, tab_on = LID_BINS[bin_name]
     out = Path(out_dir) / f"lid-{corner}-{bin_name}.stl"
     result = openscad(["-o", str(out), "--export-format", "asciistl",
                        "-D", "lid_enabled=true", "-D", f'corner_type="{corner}"', "-D", "corner_radius=8",
                        "-D", f"inner_width={width}", "-D", f"inner_depth={depth}",
-                       "-D", f"inner_height={inner_height}", str(lid_file)])
+                       "-D", f"inner_height={inner_height}", "-D", f"lid_tab={str(tab_on).lower()}",
+                       str(lid_file)])
     errors = [line for line in result.stderr.splitlines()
               if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
     match = re.search(r"LID ([^\"]+)", result.stderr)
@@ -162,6 +164,8 @@ def check_lid(lid_file, out_dir, corner, bin_name):
         return errors or ["no lid values echoed"]
     (front_x, back_x, outer_w, cav_front_x, cav_back_x, inner_w, clearance, thickness, skirt,
      tab, gap, in_front, raised, height, cube_height) = map(float, match.group(1).split())
+    if tab != (4 if tab_on else 0):
+        errors.append(f"tab length {tab} with lid_tab={tab_on}")
     if bool(raised) != (bin_name != "tall"):
         errors.append(f"raised back is {bool(raised)} for a {bin_name} bin")
     if bool(in_front) != (bin_name != "deep"):

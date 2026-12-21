@@ -335,6 +335,11 @@
           "lid_enabled": [
             true
           ]
+        },
+        "lid_tab": {
+          "lid_enabled": [
+            true
+          ]
         }
       }
     }
