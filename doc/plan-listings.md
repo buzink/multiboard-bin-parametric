@@ -197,8 +197,8 @@ listings. Each step: new MakerWorld draft with everything from the general
 criteria (see the [MakerWorld procedure](#makerworld-procedure)); ask the user, then
 publish. Push `main` again first if the descriptions changed since step 5.
 
-- [ ] 6. `snaps` - Result:
-- [ ] 7. `pegclicks` - Result:
+- [ ] 6. `snaps` - Result: 2026-12-21: blocked in the scheduled run: Claude in Chrome refused to upload the 3MF files because this repo is outside the session's folders (the run starts in the round tray repo). Add this repo as a folder to the scheduled task, then retry.
+- [ ] 7. `pegclicks` - Result: 2026-12-21: blocked in the scheduled run: Claude in Chrome refused to upload the 3MF files because this repo is outside the session's folders (the run starts in the round tray repo). Add this repo as a folder to the scheduled task, then retry.
 - [ ] 8. `opengrid` - Result:
 - [ ] 9. `skadis` - Result:
 - [ ] 10. `pegboard` - Result:
