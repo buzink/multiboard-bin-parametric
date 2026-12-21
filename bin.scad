@@ -88,6 +88,19 @@ perforated_hole_diameter = 6;
 // Width of the ring of solid material at the outer edge of the bottom (mm)
 perforated_wall_width = 3.6;
 
+/* [Lid] */
+// Also make a lid; it is placed next to the bin, upside down, ready to print without supports
+lid_enabled = false;
+
+// Gap per side between the lid's skirt and the inner wall; raise it if the lid is too tight (mm)
+lid_clearance = 0.25; // [0:0.05:1]
+
+// Thickness of the lid's top plate (mm)
+lid_thickness = 2; // [1:0.2:6]
+
+// How far the skirt under the lid reaches into the bin (mm)
+lid_skirt_depth = 5; // [2:0.5:20]
+
 /* [Magnets] */
 
 // Number of round magnets in the bottom (0 = none)
@@ -476,6 +489,26 @@ wall_screw_row_count = wall_screw_two_rows_fit ? 2 : 1;
 // Place the mounting pad so its rear face sits on the bin back wall.
 cube_x = outer_back_x - cube_depth;
 screw_head_slot_depth = 2;
+
+// Cavity outline: inner corner radii and chamfer, concentric with the shell's corners.
+cavity_corner_r = max(1, corner_radius - min(side_wall_thickness, front_wall_thickness));
+cavity_back_corner_r = (back_corner_r >= corner_radius) ? cavity_corner_r : max(0, back_corner_r - side_wall_thickness);
+cavity_chamfer = max(0.5, chamfer_outer_leg - min(side_wall_thickness, front_wall_thickness));
+
+// Lid. The skirt is a thin ring along the cavity outline, lid_clearance smaller per side. On low bins
+// the back wall rises above the rest of the shell (the raised back), so the top plate stops in front
+// of it; otherwise it covers the whole rim.
+lid_skirt_thickness = 1.6;                 // four 0.4 mm lines
+lid_tab_width_max = 15;                    // grip tab on the front edge of the top plate
+// Narrow bins: the tab stays on the straight part of the front edge.
+lid_tab_width = max(4, min(lid_tab_width_max, outer_width - 2 * ((corner_type == "rounded") ? corner_radius : (corner_type == "chamfered") ? chamfer_outer_leg : 0)));
+lid_tab_length = 4;                        // how far the tab sticks out in front of the bin
+lid_gap = 5;                               // gap between the bin and the lid on the print bed
+lid_has_raised_back = cube_height > height + 0.001;
+lid_plate_back_x = lid_has_raised_back ? inner_cavity_back_x - lid_clearance : outer_back_x;
+lid_skirt_depth_safe = max(0, min(lid_skirt_depth, inner_height - 1));
+// The lid goes along the bin's shorter side: in front of a wide bin, beside a deep one.
+lid_in_front = outer_depth <= outer_width;
 
 module front_notch_negative() {
     corner_radius = min(wall_thickness, notch_width / 4, (height - bottom_thickness_safe) / 2);
@@ -1357,15 +1390,11 @@ module rectangular_bin() {
 
         // Inner cavity
         translate([inner_cavity_front_x, -inner_width / 2, bottom_thickness_safe])
-            if (corner_type == "rounded") {
-                inner_corner_r = max(1, corner_radius - min(side_wall_thickness, front_wall_thickness));
-                // Concentric with a smaller back corner of the shell.
-                inner_back_corner_r = (back_corner_r >= corner_radius) ? inner_corner_r : max(0, back_corner_r - side_wall_thickness);
-                rounded_box_front_back(inner_depth, inner_width, inner_height + 0.01, inner_corner_r, inner_back_corner_r, $fn = 48);
-            } else if (corner_type == "chamfered") {
-                inner_c = max(0.5, chamfer_outer_leg - min(side_wall_thickness, front_wall_thickness));
-                chamfered_box(inner_depth, inner_width, inner_height + 0.01, inner_c);
-            } else
+            if (corner_type == "rounded")
+                rounded_box_front_back(inner_depth, inner_width, inner_height + 0.01, cavity_corner_r, cavity_back_corner_r, $fn = 48);
+            else if (corner_type == "chamfered")
+                chamfered_box(inner_depth, inner_width, inner_height + 0.01, cavity_chamfer);
+            else
                 cube([inner_depth, inner_width, inner_height + 0.01]);
 
         // Optional U-shaped opening on the front wall. The cut runs 1 mm into the cavity: the
@@ -1734,6 +1763,74 @@ module rectangular_bin() {
 }
 
 rectangular_bin();
+
+if (lid_enabled)
+    lid_print_position()
+        lid();
+
+// --- Lid ---
+// Outer outline of the shell in 2D, in bin coordinates.
+module shell_outline_2d() {
+    translate([outer_front_x, -outer_width / 2])
+        if (corner_type == "rounded")
+            projection() rounded_box_front_back(outer_depth, outer_width, 1, corner_radius, back_corner_r, $fn = 48);
+        else if (corner_type == "chamfered")
+            projection() chamfered_box(outer_depth, outer_width, 1, chamfer_outer_leg);
+        else
+            square([outer_depth, outer_width]);
+}
+
+// Cavity outline in 2D, in bin coordinates; same modules and $fn as the cavity, so the facets line up.
+module cavity_outline_2d() {
+    translate([inner_cavity_front_x, -inner_width / 2])
+        if (corner_type == "rounded")
+            projection() rounded_box_front_back(inner_depth, inner_width, 1, cavity_corner_r, cavity_back_corner_r, $fn = 48);
+        else if (corner_type == "chamfered")
+            projection() chamfered_box(inner_depth, inner_width, 1, cavity_chamfer);
+        else
+            square([inner_depth, inner_width]);
+}
+
+// The lid as it sits on the bin: the top plate from z = 0 to lid_thickness, the skirt below it.
+module lid() {
+    // Top plate: the shell outline, cut off in front of the raised back on low bins, plus the grip tab.
+    linear_extrude(height = lid_thickness)
+        union() {
+            intersection() {
+                shell_outline_2d();
+                translate([outer_front_x - 1, -outer_width / 2 - 1])
+                    square([lid_plate_back_x - outer_front_x + 1, outer_width + 2]);
+            }
+            tab_r = min(2, lid_tab_length / 2);
+            hull()
+                for (y = [-1, 1])
+                    translate([outer_front_x - lid_tab_length + tab_r, y * (lid_tab_width / 2 - tab_r)])
+                        circle(r = tab_r, $fn = 24);
+            translate([outer_front_x - lid_tab_length + tab_r, -lid_tab_width / 2])
+                square([lid_tab_length - tab_r + 1, lid_tab_width]);
+        }
+    // Skirt: a thin ring along the cavity wall, lid_clearance smaller per side. It overlaps the
+    // top plate by 0.01 mm so both parts form one solid.
+    if (lid_skirt_depth_safe > 0)
+        translate([0, 0, -lid_skirt_depth_safe])
+            linear_extrude(height = lid_skirt_depth_safe + 0.01)
+                difference() {
+                    offset(delta = -lid_clearance) cavity_outline_2d();
+                    offset(delta = -lid_clearance - lid_skirt_thickness) cavity_outline_2d();
+                }
+}
+
+// Turns the lid upside down (top plate on the bed) and puts it next to the bin along its shorter side.
+module lid_print_position() {
+    if (lid_in_front)
+        translate([outer_front_x - lid_gap - lid_plate_back_x, 0, lid_thickness])
+            rotate([180, 0, 0])
+                children();
+    else
+        translate([0, outer_width + lid_gap, lid_thickness])
+            rotate([180, 0, 0])
+                children();
+}
 
 // --- J-hook module ---
 // Tapered from hook_d (base) to peg_d_tip (tip), interpolated by cumulative path length.

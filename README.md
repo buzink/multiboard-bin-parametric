@@ -15,6 +15,7 @@ Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, wr
 - **Bottom:** solid, honeycomb, perforated, MultiBoard or no bottom (`none`: open floor, for hanging tools such as pliers)
 - **Walls:** left, right and front each solid, honeycomb, perforated, MultiBoard, Multibin Lite rails, Multiconnect slots, screws or magnets
 - **Magnets:** in the bottom, with the pocket open at the bottom or top, or enclosed
+- **Lid (optional, off by default):** `lid_enabled` adds a friction-fit lid, placed next to the bin upside down so it prints without supports (in front of a wide bin, beside a deep one). The top plate follows the bin's outer outline and corner shape and has a small grip tab on the front edge; on low bins, where the back wall rises above the rest, it stops against that raised back. A thin skirt underneath fits inside the bin with `lid_clearance` per side (default 0.25 mm; raise it if the lid is too tight, lower it if it is loose). `lid_thickness` sets the top plate (2 mm) and `lid_skirt_depth` how far the skirt reaches into the bin (5 mm).
 
 ## Usage
 

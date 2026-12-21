@@ -16,6 +16,15 @@ setting, width, corner type and fitting spacing, and checks these rules:
 - a bin only gets no fitting when not even one fits with that clearance.
 
 Part 2 renders every mounting system once and fails on any OpenSCAD warning or error.
+
+Part 3 renders the bin with the lid on for every corner type, for a low bin (with a raised
+back), a tall bin and a deep bin, and checks the lid's size:
+
+- the top plate is as wide as the bin's outside;
+- the top plate covers the whole depth on tall bins, and on low bins stops lid_clearance in
+  front of the raised back (plus the grip tab at the front);
+- the skirt is lid_clearance smaller per side than the cavity;
+- the lid lies upside down on the bed, along the bin's shorter side, without touching the bin.
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -51,6 +60,22 @@ c = mounting_system == "snaps_multiboard" ? [multiboard_snap_base_cols, multiboa
 echo(str("LAYOUT ", peg_spacing_effective, " ", c[0], " ", c[1], " ", c[2], " ", c[3], " ",
     back_mount_width, " ", cube_width, " ", back_corner_r, " ", back_mount_extent, " ",
     back_mount_span_scale, " ", fitting_edge_clearance, " ", max_fitting_distance));
+"""
+
+
+LID_CORNERS = ["square", "rounded", "chamfered"]
+LID_BINS = {  # name: (inner_width, inner_depth, inner_height)
+    "low": (200, 40, 15),
+    "tall": (120, 60, 60),
+    "deep": (60, 150, 15),
+}
+LID_TOL = 0.02  # mm; rounding of the STL coordinates
+
+LID_SCAD = """include <{scad}>
+echo(str("LID ", outer_front_x, " ", outer_back_x, " ", outer_width, " ", inner_cavity_front_x, " ",
+    inner_cavity_back_x, " ", inner_width, " ", lid_clearance, " ", lid_thickness, " ",
+    lid_skirt_depth_safe, " ", lid_tab_length, " ", lid_gap, " ", lid_in_front ? 1 : 0, " ",
+    lid_has_raised_back ? 1 : 0, " ", height, " ", cube_height));
 """
 
 
@@ -114,6 +139,61 @@ def render(out_dir, system):
     return problems
 
 
+def stl_vertices(path):
+    return [tuple(map(float, line.split()[1:4]))
+            for line in Path(path).read_text().splitlines() if line.lstrip().startswith("vertex")]
+
+
+def bbox(points):
+    return [(min(p[i] for p in points), max(p[i] for p in points)) for i in range(3)]
+
+
+def check_lid(lid_file, out_dir, corner, bin_name):
+    width, depth, inner_height = LID_BINS[bin_name]
+    out = Path(out_dir) / f"lid-{corner}-{bin_name}.stl"
+    result = openscad(["-o", str(out), "--export-format", "asciistl",
+                       "-D", "lid_enabled=true", "-D", f'corner_type="{corner}"', "-D", "corner_radius=8",
+                       "-D", f"inner_width={width}", "-D", f"inner_depth={depth}",
+                       "-D", f"inner_height={inner_height}", str(lid_file)])
+    errors = [line for line in result.stderr.splitlines()
+              if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
+    match = re.search(r"LID ([^\"]+)", result.stderr)
+    if errors or not match or not out.exists():
+        return errors or ["no lid values echoed"]
+    (front_x, back_x, outer_w, cav_front_x, cav_back_x, inner_w, clearance, thickness, skirt,
+     tab, gap, in_front, raised, height, cube_height) = map(float, match.group(1).split())
+    if bool(raised) != (bin_name != "tall"):
+        errors.append(f"raised back is {bool(raised)} for a {bin_name} bin")
+    if bool(in_front) != (bin_name != "deep"):
+        errors.append(f"lid in front is {bool(in_front)} for a {bin_name} bin")
+    points = stl_vertices(out)
+    # The lid is everything in front of the bin, or beside it on the +y side.
+    if in_front:
+        lid = [p for p in points if p[0] < front_x - gap / 2]
+    else:
+        lid = [p for p in points if p[1] > outer_w / 2 + gap / 2]
+    if not lid:
+        return ["no lid found next to the bin"]
+    plate = bbox([p for p in lid if p[2] <= thickness + LID_TOL])
+    skirt_box = bbox([p for p in lid if p[2] > thickness + LID_TOL])
+    plate_back = (cav_back_x - clearance) if raised else back_x
+    checks = [
+        ("plate width", plate[1][1] - plate[1][0], outer_w),
+        ("plate depth", plate[0][1] - plate[0][0], plate_back - front_x + tab),
+        ("skirt width", skirt_box[1][1] - skirt_box[1][0], inner_w - 2 * clearance),
+        ("skirt depth", skirt_box[0][1] - skirt_box[0][0], cav_back_x - cav_front_x - 2 * clearance),
+        ("lid bottom", plate[2][0], 0),
+        ("lid top", skirt_box[2][1], thickness + skirt),
+    ]
+    for name, got, want in checks:
+        if abs(got - want) > LID_TOL:
+            errors.append(f"{name} {got:.3f} != {want:.3f}")
+    # Skirt and plate back edge line up on low bins: the plate stops at the raised back.
+    if raised and abs((plate[0][1] - skirt_box[0][1])) > LID_TOL:
+        errors.append(f"plate back edge {plate[0][1]:.3f} != skirt back edge {skirt_box[0][1]:.3f}")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--no-render", action="store_true", help="skip part 2 (renders)")
@@ -140,6 +220,16 @@ def main():
                     failed += 1
                     print("FAIL render", system, "-", "; ".join(problems[:3]))
             print(f"Render: {sum(1 for p in results if not p)}/{len(SYSTEMS)} mounting systems clean")
+            lid_file = Path(tmp) / "lid.scad"
+            lid_file.write_text(LID_SCAD.format(scad=SCAD))
+            lid_cases = list(product(LID_CORNERS, LID_BINS))
+            with ThreadPoolExecutor(jobs) as pool:
+                lid_results = list(pool.map(lambda c: check_lid(lid_file, tmp, *c), lid_cases))
+            for case, problems in zip(lid_cases, lid_results):
+                if problems:
+                    failed += 1
+                    print("FAIL lid", *case, "-", "; ".join(problems[:3]))
+            print(f"Lid: {sum(1 for p in lid_results if not p)}/{len(lid_cases)} cases pass")
     sys.exit(1 if failed else 0)
 
 

@@ -320,7 +320,22 @@
             "enclosed"
           ]
         },
-        "debug_heavy_fases": false
+        "debug_heavy_fases": false,
+        "lid_clearance": {
+          "lid_enabled": [
+            true
+          ]
+        },
+        "lid_thickness": {
+          "lid_enabled": [
+            true
+          ]
+        },
+        "lid_skirt_depth": {
+          "lid_enabled": [
+            true
+          ]
+        }
       }
     }
   ]
