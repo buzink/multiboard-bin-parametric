@@ -23,7 +23,8 @@ back, with and without the grip tab), a tall bin and a deep bin, and checks the 
 - the top plate is as wide as the bin's outside;
 - the top plate covers the whole depth on tall bins, and on low bins stops lid_clearance in
   front of the raised back (plus the grip tab at the front, when lid_tab is on);
-- the skirt is lid_clearance smaller per side than the cavity;
+- the skirt is lid_clearance smaller per side than the cavity; on low bins it is open at the
+  back and its side strips stop lid_skirt_depth before the raised back;
 - the lid lies upside down on the bed, along the bin's shorter side, without touching the bin.
 Exits with status 1 when a check fails.
 """
@@ -185,16 +186,21 @@ def check_lid(lid_file, out_dir, corner, bin_name):
         ("plate width", plate[1][1] - plate[1][0], outer_w),
         ("plate depth", plate[0][1] - plate[0][0], plate_back - front_x + tab),
         ("skirt width", skirt_box[1][1] - skirt_box[1][0], inner_w - 2 * clearance),
-        ("skirt depth", skirt_box[0][1] - skirt_box[0][0], cav_back_x - cav_front_x - 2 * clearance),
+        ("skirt depth", skirt_box[0][1] - skirt_box[0][0],
+         cav_back_x - cav_front_x - 2 * clearance - (skirt if raised else 0)),
         ("lid bottom", plate[2][0], 0),
         ("lid top", skirt_box[2][1], thickness + skirt),
     ]
     for name, got, want in checks:
         if abs(got - want) > LID_TOL:
             errors.append(f"{name} {got:.3f} != {want:.3f}")
-    # Skirt and plate back edge line up on low bins: the plate stops at the raised back.
-    if raised and abs((plate[0][1] - skirt_box[0][1])) > LID_TOL:
-        errors.append(f"plate back edge {plate[0][1]:.3f} != skirt back edge {skirt_box[0][1]:.3f}")
+    # The skirt is open at the back on low bins: its side strips stop lid_skirt_depth before the
+    # plate's back edge, which sits against the raised back.
+    # Turning the lid over about the x axis keeps its back edge on the +x side.
+    skirt_gap = plate[0][1] - skirt_box[0][1]
+    want_gap = skirt if raised else back_x - cav_back_x + clearance
+    if abs(skirt_gap - want_gap) > LID_TOL:
+        errors.append(f"skirt back gap {skirt_gap:.3f} != {want_gap:.3f}")
     return errors
 
 

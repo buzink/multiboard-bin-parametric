@@ -510,6 +510,10 @@ lid_gap = 5;                               // gap between the bin and the lid on
 lid_has_raised_back = cube_height > height + 0.001;
 lid_plate_back_x = lid_has_raised_back ? inner_cavity_back_x - lid_clearance : outer_back_x;
 lid_skirt_depth_safe = max(0, min(lid_skirt_depth, inner_height - 1));
+// With a raised back the skirt is open at the back: the raised back already keeps the lid from
+// sliding backward, and the open back lets the lid hinge against it (back edge first, then press
+// the front down; lift it off by the front). The side strips stop lid_skirt_depth before the wall.
+lid_skirt_back_x = lid_has_raised_back ? inner_cavity_back_x - lid_clearance - lid_skirt_depth_safe : outer_back_x + 1;
 // The lid goes along the bin's shorter side: in front of a wide bin, beside a deep one.
 lid_in_front = outer_depth <= outer_width;
 
@@ -1814,14 +1818,18 @@ module lid() {
                     square([lid_tab_length - tab_r + 1, lid_tab_width]);
             }
         }
-    // Skirt: a thin ring along the cavity wall, lid_clearance smaller per side. It overlaps the
-    // top plate by 0.01 mm so both parts form one solid.
+    // Skirt: a thin ring along the cavity wall, lid_clearance smaller per side, open at the back
+    // when the bin has a raised back. It overlaps the top plate by 0.01 mm so both form one solid.
     if (lid_skirt_depth_safe > 0)
         translate([0, 0, -lid_skirt_depth_safe])
             linear_extrude(height = lid_skirt_depth_safe + 0.01)
-                difference() {
-                    offset(delta = -lid_clearance) cavity_outline_2d();
-                    offset(delta = -lid_clearance - lid_skirt_thickness) cavity_outline_2d();
+                intersection() {
+                    difference() {
+                        offset(delta = -lid_clearance) cavity_outline_2d();
+                        offset(delta = -lid_clearance - lid_skirt_thickness) cavity_outline_2d();
+                    }
+                    translate([outer_front_x - 1, -outer_width / 2 - 1])
+                        square([lid_skirt_back_x - outer_front_x + 1, outer_width + 2]);
                 }
 }
 
