@@ -197,8 +197,8 @@ listings. Each step: new MakerWorld draft with everything from the general
 criteria (see the [MakerWorld procedure](#makerworld-procedure)); ask the user, then
 publish. Push `main` again first if the descriptions changed since step 5.
 
-- [ ] 6. `snaps` - Result: 2026-12-21: blocked in the scheduled run: Claude in Chrome refused to upload the 3MF files because this repo is outside the session's folders (the run starts in the round tray repo). Add this repo as a folder to the scheduled task, then retry.
-- [ ] 7. `pegclicks` - Result: 2026-12-21: blocked in the scheduled run: Claude in Chrome refused to upload the 3MF files because this repo is outside the session's folders (the run starts in the round tray repo). Add this repo as a folder to the scheduled task, then retry.
+- [x] 6. `snaps` - Result: 2026-12-21: draft 11314807 ready (https://makerworld.com/nl/my/creator-center/upload/11314807/info), NOT published yet. 16 profiles sliced (8x 6 plates, 8x 3 plates), 16 profile names checked after reload, cover and real photos set. Open point: the gallery has the 3 real photos first, so `render-back_angle` is the 4th image, not the 2nd; not moved.
+- [x] 7. `pegclicks` - Result: 2026-12-21: draft 11314938 ready (https://makerworld.com/nl/my/creator-center/upload/11314938/info), NOT published yet. 16 profiles sliced (8x 6 plates, 8x 3 plates), 16 profile names checked after reload, name and description set. Same open point as snaps: `render-back_angle` is not the 2nd gallery image.
 - [ ] 8. `opengrid` - Result:
 - [ ] 9. `skadis` - Result:
 - [ ] 10. `pegboard` - Result:
