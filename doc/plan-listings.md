@@ -199,8 +199,8 @@ publish. Push `main` again first if the descriptions changed since step 5.
 
 - [x] 6. `snaps` - Result: 2026-12-21: draft 11314807 ready (https://makerworld.com/nl/my/creator-center/upload/11314807/info), NOT published yet. 16 profiles sliced (8x 6 plates, 8x 3 plates), 16 profile names checked after reload, cover and real photos set. Open point: the gallery has the 3 real photos first, so `render-back_angle` is the 4th image, not the 2nd; not moved.
 - [x] 7. `pegclicks` - Result: 2026-12-21: draft 11314938 ready (https://makerworld.com/nl/my/creator-center/upload/11314938/info), NOT published yet. 16 profiles sliced (8x 6 plates, 8x 3 plates), 16 profile names checked after reload, name and description set. Same open point as snaps: `render-back_angle` is not the 2nd gallery image.
-- [ ] 8. `opengrid` - Result:
-- [ ] 9. `skadis` - Result:
+- [x] 8. `opengrid` - Result: 2026-12-22: draft 11331251 ready (https://makerworld.com/nl/my/creator-center/upload/11331251/info), NOT published yet. 16 profiles sliced (alternating 6/2 plates), 16 profile names checked after reload (helper format), 3 real photos, cover, 12 model images, description, Organizers, 7 tags, Original/Public/Publish now/Standard license. Open point: `render-back_angle` is the 4th image (after the real photos), not the 2nd; not moved.
+- [x] 9. `skadis` - Result: 2026-12-22: draft 11331345 ready (https://makerworld.com/nl/my/creator-center/upload/11331345/info), NOT published yet. 16 profiles sliced (alternating 4/2 plates), 16 profile names checked after reload (helper format), 3 real photos, cover, 12 model images, description, Organizers, 8 tags, Original/Public/Publish now/Standard license. Open point: `render-back_angle` is the 4th image (after the real photos), not the 2nd; not moved.
 - [ ] 10. `pegboard` - Result:
 - [ ] 11. `multibin` - Result:
 - [ ] 12. `multiconnect` - Result:
