@@ -35,6 +35,8 @@ From the command line:
 openscad -o bin.stl -D inner_width=100 -D inner_depth=40 -D 'mounting_system="opengrid_snap"' bin.scad
 ```
 
+For a 3MF, add `-O export-3mf/color-mode=none`. OpenSCAD otherwise stores its preview color in the file, and Bambu Studio then opens a "Simplify Colors" dialog on import.
+
 ## Web customizer
 
 The bin is also published in the web customizer at [buzink.github.io/parametric-3d-models](https://buzink.github.io/parametric-3d-models/), which runs OpenSCAD in the browser. The site lives in [parametric-3d-models](https://github.com/buzink/parametric-3d-models) and includes this repository as a git submodule; Dependabot there opens a pull request when `main` here has new commits.
