@@ -104,6 +104,15 @@ def inner_width_for(n: int, pitch: float) -> float:
 
 
 @dataclass
+class Plate:
+    """One bin or tray on its own plate."""
+    name: str
+    model_name: str
+    defines: list[str]  # OpenSCAD settings, as name=value
+    outer_width: float
+
+
+@dataclass
 class Job:
     output: Path
     key: str
@@ -116,6 +125,7 @@ class Job:
     project_template_alias: str | None = None
     printer: str | None = None  # small or medium; None = from the file name
     size_name: str | None = None  # Small, Medium or Large for a single starter bin
+    plates: list[Plate] | None = None  # own plates instead of one per inner width (Gridfinity listing)
 
 
 @dataclass
@@ -250,6 +260,16 @@ PROFILE_RENDER_VIEWS = (-70, 110)  # camera z-rotation: front, back (connectors)
 PROFILE_RENDER_BACKGROUND = (255, 255, 229)  # OpenSCAD Cornfield background
 
 
+def _job_plates(job: Job) -> list[Plate]:
+    if job.plates:
+        return job.plates
+    return [
+        Plate(_plate_name(w, job.inner_depth, job.inner_height), _model_name(w, job.inner_depth, job.inner_height),
+              _openscad_defines(job, w)[1::2], w + 2 * SIDE_WALL_THICKNESS)
+        for w in job.inner_widths
+    ]
+
+
 def _openscad_defines(job: Job, inner_width: float) -> list[str]:
     return [
         "-D", f'mounting_system="{_norm_mounting_method(job.mounting_method)}"',
@@ -338,22 +358,22 @@ def plate_columns(plate_count: int) -> int:
     return math.ceil(math.sqrt(plate_count))
 
 
-def _render_variant_3mf(scad_path: Path, output_3mf: Path, job: Job, inner_width: float) -> None:
-    cmd = ["openscad", "--backend=manifold", "-o", str(output_3mf), *_openscad_defines(job, inner_width), str(scad_path)]
+def _render_variant_3mf(scad_path: Path, output_3mf: Path, plate: Plate) -> None:
+    cmd = ["openscad", "--backend=manifold", "-o", str(output_3mf), *[a for d in plate.defines for a in ("-D", d)], str(scad_path)]
     result = subprocess.run(cmd, capture_output=True, text=True)
     log = result.stdout + result.stderr
     if result.returncode != 0 or "WARNING" in log or "ERROR" in log:
-        raise RuntimeError(f"OpenSCAD failed for {output_3mf.name} (width {inner_width}):\n{log}")
+        raise RuntimeError(f"OpenSCAD failed for {plate.name}:\n{log}")
 
 
 def _render_variant_png(
-    scad_path: Path, output_png: Path, job: Job, inner_width: float, img_width: int, img_height: int, camera_distance: float
+    scad_path: Path, output_png: Path, plate: Plate, img_width: int, img_height: int, camera_distance: float
 ) -> None:
     cmd = [
         "openscad", "--backend=manifold", "-o", str(output_png), "--render", "--autocenter",
         "--camera", f"0,0,0,55,0,115,{_float_text(camera_distance)}",
         "--imgsize", f"{img_width},{img_height}",
-        *_openscad_defines(job, inner_width),
+        *[a for d in plate.defines for a in ("-D", d)],
         str(scad_path),
     ]
     _run_png_render(cmd)
@@ -486,8 +506,8 @@ def _build_model_settings_config(
     lines.append('<?xml version="1.0" encoding="UTF-8"?>')
     lines.append("<config>")
 
-    for idx, (width, rendered, obj_id, part_id) in enumerate(zip(job.inner_widths, rendered_objects, object_ids, part_ids), start=1):
-        model_name = _model_name(width, job.inner_depth, job.inner_height) + ".stl"
+    for idx, (plate, rendered, obj_id, part_id) in enumerate(zip(_job_plates(job), rendered_objects, object_ids, part_ids), start=1):
+        model_name = plate.model_name + ".stl"
         lines.extend(
             [
                 f'  <object id="{obj_id}">',
@@ -509,9 +529,9 @@ def _build_model_settings_config(
             ]
         )
 
-    for idx, (width, obj_id) in enumerate(zip(job.inner_widths, object_ids), start=1):
+    for idx, (plate, obj_id) in enumerate(zip(_job_plates(job), object_ids), start=1):
         identify_id = 80 + idx + idx
-        plate_name = _plate_name(width, job.inner_depth, job.inner_height)
+        plate_name = plate.name
         lines.extend(
             [
                 "  <plate>",
@@ -722,7 +742,7 @@ def _write_combined_3mf(
 ) -> None:
     job.output.parent.mkdir(parents=True, exist_ok=True)
 
-    num_objects = len(job.inner_widths)
+    num_objects = len(_job_plates(job))
     object_ids = [2 * (i + 1) for i in range(num_objects)]
     part_ids = [2 * i + 1 for i in range(num_objects)]
 
@@ -801,48 +821,49 @@ def _bed_size(template_path: Path | None) -> tuple[float, float, float]:
         return fallback
 
 
-def _check_plate_fit(job: Job, rendered: RenderedObject, width: float, bed: tuple[float, float, float]) -> list[str]:
+def _check_plate_fit(job: Job, rendered: RenderedObject, plate: Plate, bed: tuple[float, float, float]) -> list[str]:
     """Return warnings when a plate does not fit the bed or has an unexpected outer width."""
     size_x = rendered.bbox[3] - rendered.bbox[0]
     size_y = rendered.bbox[4] - rendered.bbox[1]
     size_z = rendered.bbox[5] - rendered.bbox[2]
-    name = f"{job.output.name}: {_plate_name(width, job.inner_depth, job.inner_height)}"
+    name = f"{job.output.name}: {plate.name}"
     warnings: list[str] = []
     if size_x > bed[0] - BED_MARGIN or size_y > bed[1] - BED_MARGIN or size_z > bed[2]:
         warnings.append(f"{name} does not fit the {bed[0]:g} mm bed: {size_x:.1f} x {size_y:.1f} x {size_z:.1f} mm")
-    expected_outer = width + 2 * SIDE_WALL_THICKNESS
+    expected_outer = plate.outer_width
     if abs(size_y - expected_outer) > 0.5:
         warnings.append(f"{name}: outer width is {size_y:.2f} mm, expected {expected_outer:g} mm")
     return warnings
 
 
 def _run_job(scad_path: Path, job: Job, project_template: Path | None, render_thumbnails: bool = False) -> list[str]:
-    if not job.inner_widths:
+    plates = _job_plates(job)
+    if not plates:
         raise ValueError("Each job must include at least one inner width")
-    if len(job.inner_widths) > 36:
+    if len(plates) > 36:
         raise ValueError("Each job supports a maximum of 36 plates")
 
     bed = _bed_size(project_template)
     warnings: list[str] = []
     # Use one shared camera so thumbnail scale varies with each plate geometry.
-    camera_distance = max(220.0, (max(job.inner_widths) + 2 * SIDE_WALL_THICKNESS) * 2.4)
+    camera_distance = max(220.0, max(plate.outer_width for plate in plates) * 2.4)
 
     with tempfile.TemporaryDirectory(prefix="bin_3mf_") as tmp:
         tmp_dir = Path(tmp)
         rendered_objects: list[RenderedObject] = []
         rendered_previews: list[RenderedPreview] | None = [] if render_thumbnails else None
 
-        for idx, width in enumerate(job.inner_widths, start=1):
+        for idx, plate in enumerate(plates, start=1):
             rendered_3mf = tmp_dir / f"plate_{idx}.3mf"
-            _render_variant_3mf(scad_path, rendered_3mf, job, width)
+            _render_variant_3mf(scad_path, rendered_3mf, plate)
             rendered = _extract_single_object(rendered_3mf)
             rendered_objects.append(rendered)
-            warnings += _check_plate_fit(job, rendered, width, bed)
+            warnings += _check_plate_fit(job, rendered, plate, bed)
             if render_thumbnails:
                 preview_large = tmp_dir / f"plate_{idx}.png"
                 preview_small = tmp_dir / f"plate_{idx}_small.png"
-                _render_variant_png(scad_path, preview_large, job, width, 1024, 1024, camera_distance)
-                _render_variant_png(scad_path, preview_small, job, width, 512, 512, camera_distance)
+                _render_variant_png(scad_path, preview_large, plate, 1024, 1024, camera_distance)
+                _render_variant_png(scad_path, preview_small, plate, 512, 512, camera_distance)
                 large_png = preview_large.read_bytes()
                 small_png = preview_small.read_bytes()
                 rendered_previews.append(

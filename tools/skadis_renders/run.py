@@ -4,6 +4,6 @@ import sys,os; sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from scenes import *
 a=sys.argv[sys.argv.index('--')+1:]; pre,w,n=a[0],int(a[1]),int(a[2])
 for k in a[3:]:
-    if '/' in k: import boards; key,s=boards.build(k); p=f'{REPO}/export/listings/{key}/renders-raw/{pre}{s}.png'
+    if '/' in k: B=__import__('gridfinity' if k.startswith('gridfinity/') else 'boards'); key,s=B.build(k); p=f'{REPO}/export/listings/{key}/renders-raw/{pre}{s}.png'
     else: reset(); SC[k](); p=f'{OUT}/{pre}{k}.png'
     os.makedirs(os.path.dirname(p),exist_ok=True); render(p,w,w*3//4,n); print('DONE',k,flush=True)

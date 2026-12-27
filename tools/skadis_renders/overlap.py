@@ -11,7 +11,7 @@ def root(o):
     return o.name
 for k in sys.argv[sys.argv.index('--')+1:]:
     t0=time.time()
-    if '/' in k: import boards; boards.build(k)
+    if '/' in k: __import__('gridfinity' if k.startswith('gridfinity/') else 'boards').build(k)
     else: reset(); SC[k]()
     print('BUILT',k,'%.0f s'%(time.time()-t0),flush=True)
     bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get(); T={}

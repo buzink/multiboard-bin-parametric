@@ -104,6 +104,21 @@ LISTINGS = {
     ),
 }
 
+# Listings that are not about one connector. They are not in LISTINGS, because the other tools make
+# connector profiles from that. renames: Customizer tabs with another name in this listing;
+# first_tab: the tab that comes first.
+OTHER_LISTINGS = {
+    # Files and profiles: tools/make_gridfinity_listing.py
+    "gridfinity": {
+        "title": "Gridfinity Holder: MultiBoard, openGrid, SKÅDIS",
+        "fixed": {"size_system": '"gridfinity"', "inner_width": "200", "inner_depth": "40", "inner_height": "35", **SNAP_COMMON},
+        "defaults": {"gridfinity_floor": '"grid"', "lid_type": '"gridfinity"'},
+        "renames": {"Bin": "Walls and bottom thickness", "Gridfinity size (when size system is Gridfinity)": "Gridfinity size"},
+        "first_tab": "Gridfinity size",
+        "keep_tabs": TWEAK_TABS,
+    },
+}
+
 # Listings with the short profile set (see doc/listing-improvements.md): three single bins and two
 # files with all widths, instead of 16 files. Customize opens on the Medium size.
 STARTER_LISTINGS = ("snaps", "skadis")
@@ -127,13 +142,13 @@ ASSIGN_RE = re.compile(r"^(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=")
 
 
 def make_listing(key: str) -> Path:
-    cfg = LISTINGS[key]
+    cfg = LISTINGS.get(key) or OTHER_LISTINGS[key]
     lines = SOURCE.read_text(encoding="utf-8").splitlines()
 
     hidden_index = next(i for i, line in enumerate(lines) if SECTION_RE.match(line) and "Hidden" in line)
     head, tail = lines[:hidden_index], lines[hidden_index:]
 
-    defaults: dict[str, int] = {}
+    defaults: dict[str, int | str] = dict(cfg.get("defaults", {}))
     if key in STARTER_LISTINGS:
         defaults = dict(zip(("inner_width", "inner_depth", "inner_height"), starter_size("Medium", cfg["pitch"])))
 
@@ -148,7 +163,8 @@ def make_listing(key: str) -> Path:
             pending_comments = []
             name = section.group("name").strip()
             in_hidden_tab = name in TWEAK_TABS and name not in cfg["keep_tabs"]
-            out.append("/* [Hidden] */" if in_hidden_tab else line)
+            title = cfg.get("renames", {}).get(name)
+            out.append("/* [Hidden] */" if in_hidden_tab else f"/* [{title}] */" if title else line)
             continue
         if line.lstrip().startswith("//") and not in_hidden_tab:
             pending_comments.append(line)
@@ -162,7 +178,8 @@ def make_listing(key: str) -> Path:
         out += pending_comments
         pending_comments = []
         if assign and assign.group("name") in defaults:
-            line = f"{assign.group('name')} = {defaults[assign.group('name')]};"
+            options = line.split("//", 1)[1:]  # keep the options of a dropdown
+            line = f"{assign.group('name')} = {defaults[assign.group('name')]};" + "".join(f" //{o}" for o in options)
         out.append(line)
     out += pending_comments
 
@@ -172,6 +189,12 @@ def make_listing(key: str) -> Path:
     unknown = set(cfg["keep_tabs"]) - set(TWEAK_TABS)
     if unknown:
         raise SystemExit(f"Unknown tweak tabs: {', '.join(sorted(unknown))}")
+
+    if cfg.get("first_tab"):
+        tabs = [i for i, line in enumerate(out) if SECTION_RE.match(line)]
+        start = out.index(f"/* [{cfg['first_tab']}] */")
+        end = tabs[tabs.index(start) + 1]
+        out = out[:tabs[0]] + out[start:end] + out[tabs[0]:start] + out[end:]
 
     # Replace the "// Rectangular Bin - Parametric" title line with the listing's own title.
     if out and out[0].startswith("//"):
@@ -190,12 +213,12 @@ def make_listing(key: str) -> Path:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("listing", nargs="?", choices=sorted(LISTINGS))
+    parser.add_argument("listing", nargs="?", choices=sorted([*LISTINGS, *OTHER_LISTINGS]))
     parser.add_argument("--all", action="store_true", help="Write every listing")
     args = parser.parse_args()
     if not args.all and not args.listing:
         parser.error("give a listing or --all")
-    for key in sorted(LISTINGS) if args.all else [args.listing]:
+    for key in sorted([*LISTINGS, *OTHER_LISTINGS]) if args.all else [args.listing]:
         print(make_listing(key))
     return 0
 

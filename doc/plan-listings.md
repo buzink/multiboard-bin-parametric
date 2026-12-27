@@ -259,6 +259,33 @@ Same as the round tray (its `doc/plan-listings.md`, section *MakerWorld procedur
   reload). Reload and check all 16 names, plate counts, descriptions and images.
 - **Publish settings:** check the defaults, click Opslaan, and ask the user before Publish.
 
+## Gridfinity holder listing
+
+One listing for the Gridfinity size system, with every mounting system in *Customize*. It is not one of the 11
+connector listings and has its own files. Prepared on 2026-12-27; **nothing is uploaded**.
+
+- **Title:** Gridfinity Holder: MultiBoard, openGrid, SKÅDIS (47 characters)
+- **Tags:** `gridfinity`, `gridfinity holder`, `multiboard`, `opengrid`, `skadis`, `wall storage`, `parametric`,
+  `customizable`, `bin`, `organizer`
+- **Category:** Organizers. Standard Digital File License, Original, *Open source* checked for the SCAD.
+- **Files:** `export/listings/gridfinity/` (not in git). `profiles.json` holds the 7 profiles in upload order, with
+  file, image, name and description. Rebuild with `python3 tools/make_gridfinity_listing.py` (needs Pillow).
+  `tools/makerworld_profiles.js` does not know this set.
+- **Description:** `doc/listing-gridfinity-description.html`
+- **Model images:** `export/listings/gridfinity/renders/`, in the order of their numbers; the first is the cover.
+  They are 3D renders: never upload them as real photos. Rebuild: scenes `gridfinity/holder_1` to `holder_5`, see
+  `tools/skadis_renders/README.md`.
+
+Still needed, in this order:
+
+- [ ] Test print (user): a Gridfinity bin fits in the grid, the tray sits on the lips and on the rim of an empty holder,
+  and the underside of the tray prints cleanly without supports. The description and profiles say it is made for this;
+  do not upload before it is confirmed. Files: `export/gridfinity-test/`.
+- [ ] Three real photos (user): the filled holder on the board, the holder with the tray and bins on top, and the empty
+  holder with the grid floor. The photos in `images/photos/` show another bin and do not fit this listing.
+- [ ] If the fit changes: change `bin.scad`, run `tools/check_fittings.py`, rebuild all files.
+- [ ] Make the draft (7 slices), check every field after a reload, then ask the user before publishing.
+
 ## Open questions
 
 Asked on 2026-12-19. Answers of the user (2026-12-19):

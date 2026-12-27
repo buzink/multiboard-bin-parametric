@@ -408,6 +408,11 @@
           "size_system": [
             "gridfinity"
           ]
+        },
+        "lid_only": {
+          "lid_enabled": [
+            true
+          ]
         }
       }
     }

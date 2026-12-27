@@ -112,6 +112,9 @@ lid_enabled = false;
 // Lid type. The Gridfinity tray has a grid on top for more Gridfinity bins; it only applies when the size system is Gridfinity
 lid_type = "flat"; // [flat:Flat lid,gridfinity:Gridfinity tray]
 
+// Make only the lid, without the bin. Useful when bin and lid do not fit on one print bed together
+lid_only = false;
+
 // Gap per side between the lid's skirt and the inner wall; raise it if the lid is too tight (mm)
 lid_clearance = 0.25; // [0:0.05:1]
 
@@ -1820,8 +1823,11 @@ module rectangular_bin() {
 // slicers then assign those faces to a second filament.
 part_color = "#F9D72C";
 
+make_bin = !(lid_enabled && lid_only);
+
 color(part_color)
-    rectangular_bin();
+    if (make_bin)
+        rectangular_bin();
 
 color(part_color)
     if (lid_enabled && gridfinity_lid)
@@ -1832,7 +1838,8 @@ color(part_color)
             lid();
 
 color(part_color)
-    back_fittings();
+    if (make_bin)
+        back_fittings();
 
 // --- Gridfinity ---
 // Outline of a centered rounded rectangle, counterclockwise, with 13 points per corner.

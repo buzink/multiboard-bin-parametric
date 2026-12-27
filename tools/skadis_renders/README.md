@@ -41,3 +41,9 @@ $PY finish.py f_ snaps/bin_1                                       # post.py + n
   = the slot without its tolerance; push-fit inserts (13.6 mm octagon hole) in the original board, as in
   `front-on-board.jpeg`; screws 4.5 mm with wall plugs; distance between board and wall. Board edges stay out of the picture.
 - Round bins with inner diameters 41, 51, 61 and 71 cannot be shown with screws: the head recess goes through the back wall.
+
+## Gridfinity holder
+
+`gridfinity.py` holds the scenes `gridfinity/holder_1` to `holder_5`, rendered, checked and finished with the same commands.
+Run `tools/make_gridfinity_listing.py` first: the holders and trays are read from its print files. The Gridfinity bins are
+examples drawn by `gridfinity_bins.scad`; they are not part of the listing.
