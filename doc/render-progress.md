@@ -31,3 +31,15 @@ Before = title, print profiles, gallery images and photos on the public page bef
 | round | all sizes | 2726352 (draft 11302826) | Round trays and bins for MultiBoard (all sizes) | 20 | 17 | 3 | - |
 
 The draft of 2726352 (20 Dec) has the same title, category, description, images and 20 print profiles as the public page, so publishing it changes nothing but the images. Its gallery is full (16 of 16) and holds no bare renders, so only the cover can change.
+
+## State on 27 Dec 2026, 17:55
+
+- Nothing changed on MakerWorld yet: no upload, save or publish.
+- Hang check and overlap check pass for all covers and all `bin_4` scenes. `round_4` and `round_5` have no overlap run yet (only the previews of some were viewed).
+- Of the SKÅDIS scenes, `bin_4_grid_fit`, `round_3_mounting`, `round_4_notch` and `round_5_side` were checked. `bin_4_grid_fit` gave 13 false BOARD reports; `overlap.py` was fixed after that and must be run again.
+- Final renders (prefix `f_`) run in three background series; finished files are in `export/listings/<key>/renders-raw/`. Check which `f_*.png` exist and render only what is missing.
+- Render again: `multibin/bin_4` (its series started before the row alignment was fixed).
+- Viewed and finished with `finish.py`: snaps `bin_2`, `bin_3`, `bin_5`, `round_1`, `round_2`, `round_3`; pegclicks `bin_2`, `bin_3`, `bin_5`, `round_2`.
+- Next: finish and view the rest, update `listing-improvements.md`, then upload round `snaps` (3851979) completely and verify it live before the others.
+- Live round listings hold 11 images, so 5 fit without removals. Live rect listings: remove hero, back_angle, back and tall_front first (local copies exist in `images/`).
+- Cover for 2726352: `snaps-original/round_6`.
