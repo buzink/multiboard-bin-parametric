@@ -82,6 +82,7 @@ next update. Do not advertise the lid until the raised-back version has been tes
 
 The cover matters most and needs new photos. Per board: 4 to 6 bins in one bright color, filled,
 on the matching board. The SKÅDIS and openGrid listings now show a MultiBoard wall.
+What to print, hang and photograph for SKÅDIS: `doc/photo-list-skadis.md`.
 
 ## Rest of the description
 
