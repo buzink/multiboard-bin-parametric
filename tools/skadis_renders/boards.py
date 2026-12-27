@@ -160,13 +160,14 @@ def bin_3(key):
     x,z=o.location.x,o.location.z-(1.9 if rail else 0); dl(); camera((x-41,-6.6,z+15),(x-1.0,-5.2,z+4.2),57 if rail else 63,4.5,(x-5.0,-3.2,z+4.5))
 def bin_4(key):
     board2(key); L,T,M,N,S5=MIXES[key][0]; q=((-4,4,80,70,M),(0,4,80,70,N),(4,4,40,40,S5)) if key=='pushfit' else ((-3,4,80,70,M),(.5,3,80,70,N),(3.5,3,40,40,S5)); mir=-1 if CB[key]%2 else 1; w=30 if key=='pushfit' else 10*SYS[key]['pitch']
-    for u,n,d,h,fill in q: o=rb(n,key,d,h); hang2(o,mir*u,7); fill(*box_in(o))
-    z=o.location.z; dl(); cam((0,-3,z+5.4),(.5*mir,-66,7),w/25.5,55,2.8,(0,-8.6,z+4))
+    z=7
+    for u,n,d,h,fill in q: o=rb(n,key,d,h); hang2(o,mir*u,z); z=o.location.z; fill(*box_in(o))
+    dl(); cam((0,-3,z+5.4),(.5*mir,-66,7),w/25.5,55,2.8,(0,-8.6,z+4))
 def bin_5(key):
     board2(key,z0=.75+1.0,h=56) if SYS[key]['cell'] else board2(key); table(0,0); s,m,l=rb(3,key,40,40),rb(4,key,80,70),rb(6,key,80,100); f=SYS[key]['pitch']/2.5
     at(s,-14.5*f,-19,0,0,0,-12); at(m,-1.5*f,-19.5,0,0,0,-6); at(l,16.0*f,-18.5,0,0,0,4); dl(); cam((1.8,-22,4.2),(-8.8,-76,30.5),f,56,2.6,(0,-27,5))
-def round_1(key):
-    board2(key); p=SYS[key]['pitch']; F=MIXES[key][1]; mir=-1 if CB[key]%2 else 1; big=p>2.6
+def round_1(key,F=None,mir=0):
+    board2(key); p=SYS[key]['pitch']; F=F or MIXES[key][1]; mir=mir or (-1 if CB[key]%2 else 1); big=p>2.6
     lay=((('81',-5.1),('141',0),('61',5)),(('111',-4.5 if not big else -3.5),('51',0),('N',4.5 if not big else 3.5))); fill=dict(zip(('81','141','61','111','51','N'),F))
     if key=='screws': lay=(lay[0][:2]+(('81',5.2),),(('111',-4.5),('91',0),('N',4.5))); fill['91']=F[4]
     for zb,R in((15.4,lay[0]),(4.0,lay[1])):
@@ -175,6 +176,9 @@ def round_1(key):
             if key=='screws' and zb>10 and j==2: o.name='r81b'
             hang2(o,allowed(o,p,u*mir) if n in('81','141') else mir*u,zb); (F[2] if o.name=='r81b' else fill[n])(*rnd_in(o))
     lo,hi=extent(); dl(); cam((0,-4,(lo+hi)/2-1.0),(6*mir,-84,23),max(1.0 if not big else 1.05,(hi-lo)/31),59,2.5,(0,-10,13))
+def round_6(key):
+    """Cover of the listing with all sizes (2726352): the group of round_1 with other contents."""
+    round_1(key,(pens(PB),T_sew,R_scis(TEA,'c22a1c','20428c'),T_drops,P(S_screw,75,5,170),T_tea(5,3.1,r0=1.7,layers=2)),1)
 def round_2(key):
     board2(key,z0=.75+1.0,h=56) if SYS[key]['cell'] else board2(key); table(0,0); o=rr('111',key); at(o,1.5,-26,0,0,0,203); dl(); camera((-8,-62,19),(.2,-22.5,2.4),58,2.0,(1.8,-24,3))
 def round_3(key):
