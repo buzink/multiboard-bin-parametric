@@ -29,6 +29,17 @@ back, with and without the grip tab), a tall bin and a deep bin, and checks the 
 - the skirt is lid_clearance smaller per side than the cavity; on low bins it is open at the
   back and its side strips stop lid_skirt_depth before the raised back;
 - the lid lies upside down on the bed, along the bin's shorter side, without touching the bin.
+
+Part 5 checks the Gridfinity size system with reference Gridfinity bins, drawn here from the
+community specification and not with the modules of bin.scad:
+
+- whole, half and joined bins fit in the cavity, for every corner type and both floors, while
+  bins that are 0.6 mm too big collide (so the test can fail, and the fit is not too loose);
+- the tray fits on the stacking lips of any mix of full-height bins, and over bins one unit lower;
+- in an empty bin the tray rests on the rim: free at its seat height, colliding 0.2 mm lower;
+- Gridfinity bins fit on the grid of the tray;
+- every mounting system renders without warnings with the grid floor and the tray.
+
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -91,6 +102,66 @@ echo(str("LID ", outer_front_x, " ", outer_back_x, " ", outer_width, " ", inner_
     lid_skirt_depth_safe, " ", lid_tab_length, " ", lid_gap, " ", lid_in_front ? 1 : 0, " ",
     lid_has_raised_back ? 1 : 0, " ", height, " ", cube_height));
 """
+
+# Reference Gridfinity bins, included after bin.scad.
+# x is the depth and y the width; a cell list gives [x, y, depth, width] in units.
+GF_SCAD = """
+module ref_rect(sx, sy, inset, z) {
+    r = 3.75 - inset;
+    translate([0, 0, z]) linear_extrude(height = 0.0001) hull()
+        for (x = [-1, 1], y = [-1, 1])
+            translate([x * (sx / 2 - inset - r), y * (sy / 2 - inset - r)]) circle(r = r, $fn = 96);
+}
+module ref_solid(sx, sy, profile)
+    for (i = [0:len(profile) - 2]) hull() {
+        ref_rect(sx, sy, profile[i][0], profile[i][1]);
+        ref_rect(sx, sy, profile[i + 1][0], profile[i + 1][1]);
+    }
+// Feet of one unit; a half unit gets a half foot, at the side given by the grid of bin.scad.
+module ref_feet(c, g)
+    for (cx = ref_split(c[0], c[2], gf_units_x, true), cy = ref_split(c[1], c[3], gf_units_y, false))
+        translate([(cx[0] + cx[1] / 2) * 42, (cy[0] + cy[1] / 2) * 42, 0])
+            ref_solid(cx[1] * 42 - g, cy[1] * 42 - g, [[2.95, 0], [2.15, 0.8], [2.15, 2.6], [0, 4.75], [0, 5]]);
+function ref_split(start, size, total, half_first) =
+    let(offset = (half_first && total != floor(total)) ? 0.5 : 0,
+        cuts = concat([start], [for (k = [0:20]) if (k + offset > start && k + offset < start + size) k + offset], [start + size]))
+    [for (i = [0:len(cuts) - 2]) [cuts[i], cuts[i + 1] - cuts[i]]];
+// Complete bins with a height of h units and a stacking lip; g is the gap to the 42 mm grid.
+module ref_bins(cells, h, g = 0.5)
+    translate([inner_cavity_front_x, -bin_inner_width / 2, 0])
+        for (c = cells) {
+            ref_feet(c, g);
+            translate([(c[0] + c[2] / 2) * 42, (c[1] + c[3] / 2) * 42, 0]) difference() {
+                ref_solid(c[2] * 42 - g, c[3] * 42 - g, [[0, 4.75], [0, h * 7 + 4.4]]);
+                ref_solid(c[2] * 42 - g, c[3] * 42 - g, [[2.6, h * 7], [1.9, h * 7 + 0.7], [1.9, h * 7 + 2.5], [0, h * 7 + 4.4], [0, h * 7 + 5]]);
+            }
+        }
+up = 0.01;  // lifts parts that touch, so contact does not count as a collision
+rim = height;
+floor_z = bottom_thickness_safe;
+units = gridfinity_height_units;
+module test_inside() { intersection() { rectangular_bin(); translate([0, 0, floor_z + up]) ref_bins(cells, units); } }
+module test_too_big() { intersection() { rectangular_bin(); translate([0, 0, floor_z + up]) ref_bins(cells, units, -0.1); } }
+module test_tray_on_bins() { intersection() {
+    translate([0, 0, rim + 2 * up]) gridfinity_tray();
+    union() { rectangular_bin(); translate([0, 0, floor_z + up]) ref_bins(cells, units); } } }
+module test_tray_over_lower_bins() { intersection() {
+    translate([0, 0, rim - gf_tray_seat_z + up]) gridfinity_tray();
+    union() { rectangular_bin(); translate([0, 0, floor_z + up]) ref_bins(cells, units - 1); } } }
+module test_tray_below_seat() { intersection() {
+    translate([0, 0, rim - gf_tray_seat_z - 0.2]) gridfinity_tray(); rectangular_bin(); } }
+module test_bins_on_tray() { intersection() {
+    gridfinity_tray(); translate([0, 0, gf_tray_floor_z + up]) ref_bins(cells, 3); } }
+"""
+GF_LAYOUTS = {  # name: (width units, depth units, [bins that fill it, in several mixes])
+    "2x1": (2, 1, ["[[0,0,1,1],[0,1,1,1]]", "[[0,0,1,2]]", "[[0,0,1,.5],[0,.5,.5,.5],[.5,.5,.5,.5],[0,1,1,1]]"]),
+    "2.5x1.5": (2.5, 1.5, ["[[0,0,.5,1],[0,1,.5,1],[0,2,.5,.5],[.5,0,1,1],[.5,1,1,1],[.5,2,1,.5]]", "[[0,0,1.5,2.5]]"]),
+    "0.5x0.5": (0.5, 0.5, ["[[0,0,.5,.5]]"]),
+}
+# test: must the intersection be empty
+GF_TESTS = {"test_inside": True, "test_too_big": False, "test_tray_on_bins": True,
+            "test_tray_over_lower_bins": True, "test_tray_below_seat": False, "test_bins_on_tray": True}
+GF_SETTINGS = ["-D", 'size_system="gridfinity"', "-D", "lid_enabled=true", "-D", 'lid_type="gridfinity"']
 
 
 def openscad(args):
@@ -259,9 +330,41 @@ def check_lid(lid_file, out_dir, corner, bin_name):
     return errors
 
 
+def check_gridfinity(out_dir, case):
+    test, corner, floor, layout_name, cells, units = case
+    width, depth, _ = GF_LAYOUTS[layout_name]
+    name = f"gf-{abs(hash(case))}"
+    source = Path(out_dir) / f"{name}.scad"
+    source.write_text(f"include <{SCAD}>\n{GF_SCAD}\ncells = {cells};\n!{test}();\n")
+    result = openscad(["-o", str(Path(out_dir) / f"{name}.stl"), *GF_SETTINGS,
+                       "-D", f'corner_type="{corner}"', "-D", "corner_radius=20",
+                       "-D", f'gridfinity_floor="{floor}"', "-D", f"gridfinity_width_units={width}",
+                       "-D", f"gridfinity_depth_units={depth}", "-D", f"gridfinity_height_units={units}",
+                       str(source)])
+    errors = [line for line in result.stderr.splitlines()
+              if re.search(r"WARNING|ERROR", line) and "NoError" not in line and "object is empty" not in line]
+    if errors:
+        return errors
+    empty = "top level object is empty" in result.stderr
+    if not empty and result.returncode != 0:
+        return [f"openscad exited with {result.returncode}"]
+    if empty != GF_TESTS[test]:
+        return ["parts collide" if GF_TESTS[test] else "no collision, although there should be one"]
+    return []
+
+
+def render_gridfinity(out_dir, system, width):
+    result = openscad(["-o", str(Path(out_dir) / f"gf-{system}-{width}.stl"), *GF_SETTINGS,
+                       "-D", 'gridfinity_floor="grid"', "-D", f"gridfinity_width_units={width}",
+                       "-D", f'mounting_system="{system}"', str(SCAD)])
+    problems = [line for line in result.stderr.splitlines()
+                if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
+    return problems or ([] if result.returncode == 0 else [f"openscad exited with {result.returncode}"])
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 4 (renders)")
+    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 5 (renders)")
     args = parser.parse_args()
     jobs = os.cpu_count() or 4
     failed = 0
@@ -305,6 +408,32 @@ def main():
                     failed += 1
                     print("FAIL lid", *case, "-", "; ".join(problems[:3]))
             print(f"Lid: {sum(1 for p in lid_results if not p)}/{len(lid_cases)} cases pass")
+            # Corners and floor only matter for what is inside the bin and for the rim the tray rests on;
+            # height 2 has a raised back behind the tray, height 8 has not.
+            gf_cases = []
+            for test, name in product(GF_TESTS, GF_LAYOUTS):
+                inside = test in ("test_inside", "test_too_big")
+                rim = test in ("test_tray_over_lower_bins", "test_tray_below_seat")
+                for corner, floor, units, cells in product(
+                        CORNERS if inside or rim else ["rounded"], ["flat", "grid"] if inside else ["flat"],
+                        [2] if inside or test == "test_bins_on_tray" else [2, 8],
+                        GF_LAYOUTS[name][2][:1] if test in ("test_too_big", "test_tray_below_seat") else GF_LAYOUTS[name][2]):
+                    gf_cases.append((test, corner, floor, name, cells, units))
+            with ThreadPoolExecutor(jobs) as pool:
+                gf_results = list(pool.map(lambda c: check_gridfinity(tmp, c), gf_cases))
+            for case, problems in zip(gf_cases, gf_results):
+                if problems:
+                    failed += 1
+                    print("FAIL gridfinity", *case, "-", "; ".join(problems[:3]))
+            print(f"Gridfinity fit: {sum(1 for p in gf_results if not p)}/{len(gf_cases)} cases pass")
+            gf_renders = list(product(SYSTEMS, [0.5, 2]))
+            with ThreadPoolExecutor(jobs) as pool:
+                gf_results = list(pool.map(lambda c: render_gridfinity(tmp, *c), gf_renders))
+            for case, problems in zip(gf_renders, gf_results):
+                if problems:
+                    failed += 1
+                    print("FAIL gridfinity render", *case, "-", "; ".join(problems[:3]))
+            print(f"Gridfinity render: {sum(1 for p in gf_results if not p)}/{len(gf_renders)} cases clean")
     sys.exit(1 if failed else 0)
 
 

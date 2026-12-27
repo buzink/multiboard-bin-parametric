@@ -7,6 +7,9 @@ include <BOSL2/rounding.scad>
 
 /* [Bin] */
 
+// How to set the size: in millimeters, or in Gridfinity units so that Gridfinity bins fit inside
+size_system      = "millimeters"; // [millimeters:Millimeters, gridfinity:Gridfinity units]
+
 // Inner width in mm
 inner_width      = 200;
 
@@ -21,6 +24,20 @@ wall_thickness   = 3;
 
 // Bottom thickness in mm
 bottom_thickness = 3;
+
+/* [Gridfinity size (when size system is Gridfinity)] */
+
+// Width in Gridfinity units: 1 unit is 42 mm, half units are allowed. A width of 0.5 is too narrow for an openGrid snap
+gridfinity_width_units  = 2; // [0.5:0.5:10]
+
+// Depth in Gridfinity units: 1 unit is 42 mm, half units are allowed
+gridfinity_depth_units  = 1; // [0.5:0.5:10]
+
+// Height in Gridfinity units: 1 unit is 7 mm. Bins of this height end level with the rim; their stacking lip sticks out, so you can stack more bins on top
+gridfinity_height_units = 6; // [1:1:30]
+
+// Floor inside the bin. Flat takes any mix of whole and half bins; the grid holds each bin in place
+gridfinity_floor = "flat"; // [flat:Flat,grid:Gridfinity grid]
 
 /* [Mounting system] */
 // Base distance between fittings in mm, used by the number of fittings setting (maximum: this distance, normal: twice this distance, minimum: a multiple of it). Set to 0 to use the default for the selected mounting system.
@@ -92,10 +109,13 @@ perforated_wall_width = 3.6;
 // Also make a lid; it is placed next to the bin, upside down, ready to print without supports
 lid_enabled = false;
 
+// Lid type. The Gridfinity tray has a grid on top for more Gridfinity bins; it only applies when the size system is Gridfinity
+lid_type = "flat"; // [flat:Flat lid,gridfinity:Gridfinity tray]
+
 // Gap per side between the lid's skirt and the inner wall; raise it if the lid is too tight (mm)
 lid_clearance = 0.25; // [0:0.05:1]
 
-// Thickness of the lid's top plate (mm)
+// Thickness of the lid's top plate; for the Gridfinity tray the floor under the grid (mm)
 lid_thickness = 2; // [1:0.2:6]
 
 // Add a small grip tab to the front edge of the lid, to push it off with a thumb
@@ -171,7 +191,7 @@ screw_head_width = 15;
 /* [Hidden] */
 
 // Chamfer leg length (each of the two equal sides of the 45° corner triangle)
-chamfer_outer_leg = 8.737; // hypotenuse ≈ 12.355 mm
+chamfer_outer_leg_default = 8.737; // hypotenuse ≈ 12.355 mm
 
 // Peg parameters (for round pegs obased mounting systems)
 peg_length       = 8;   // length of the bottom pegs (mm)
@@ -214,13 +234,33 @@ skadis_hook_upper_height = 14.4;
 skadis_hook_shave = 0.6;
 skadis_top_offset_from_cube_top = 3.5;
 
+// Gridfinity sizes in mm, after the community specification (gridfinity.xyz/specification)
+gf_pitch = 42;             // one unit in width and depth; a bin is gf_bin_gap smaller
+gf_height_unit = 7;        // one unit in height, without the stacking lip
+gf_bin_gap = 0.5;
+gf_bin_corner_r = 3.75;
+gf_foot_height = 4.75;     // foot under a bin: 0.8 slope, 1.8 straight, 2.15 slope
+gf_cell_corner_r = 4;      // grid cell at its widest: a full 42 mm, 0.25 mm around a bin
+gf_grid_height = 4.4;      // 0.25 mm below the nominal 4.65, so the ribs end 0.5 mm wide instead of in a knife edge
+gf_max_cavity_chamfer = 2.3; // largest cavity chamfer that clears the rounded corner of a bin
+
 // --- Derived values ---
+gridfinity = (size_system == "gridfinity");
+gridfinity_grid_floor = gridfinity && gridfinity_floor == "grid";
+gridfinity_lid = gridfinity && lid_type == "gridfinity";
+// Inner size of the bin in mm, for both size systems. Round to half and whole units, so typed-in values stay on the grid.
+gf_units_x = max(1, round(gridfinity_depth_units * 2)) / 2;
+gf_units_y = max(1, round(gridfinity_width_units * 2)) / 2;
+bin_inner_width  = gridfinity ? gf_units_y * gf_pitch : inner_width;
+bin_inner_depth  = gridfinity ? gf_units_x * gf_pitch : inner_depth;
+bin_inner_height = gridfinity ? max(1, round(gridfinity_height_units)) * gf_height_unit : inner_height;
+floor_grid_height = gridfinity_grid_floor ? gf_grid_height : 0;
 multiboard_simplicity_plate_thickness = 6.2;
 multiboard_simplicity_walls = (multiboard_generation == "simplicity");
 side_wall_thickness = (multiboard_simplicity_walls && (left_wall_type == "multiboard" || right_wall_type == "multiboard")) ? multiboard_simplicity_plate_thickness :
                       ((left_wall_type == "multiconnect") || (right_wall_type == "multiconnect")) ? wall_thickness + 2.5 : wall_thickness;
-outer_width    = inner_width + 2 * side_wall_thickness;
-inner_diameter = min(inner_width, inner_depth); // compatibility for unchanged mounting helpers
+outer_width    = bin_inner_width + 2 * side_wall_thickness;
+inner_diameter = min(bin_inner_width, bin_inner_depth); // compatibility for unchanged mounting helpers
 diameter       = inner_diameter + 2 * wall_thickness;
 inner_radius   = inner_diameter / 2;
 outer_radius   = diameter / 2;
@@ -235,7 +275,7 @@ magnet_min_bottom = (effective_magnets == 0) ? 0 :
 bottom_thickness_safe = (bottom_type == "none") ? 0 :
                         (bottom_type == "multiboard" && multiboard_simplicity_walls) ? multiboard_simplicity_plate_thickness :
                         (effective_magnets > 0) ? max(bottom_thickness, magnet_min_bottom) : bottom_thickness;
-height         = inner_height + bottom_thickness_safe;
+height         = bin_inner_height + bottom_thickness_safe;
 peg_spacing_default =
     (mounting_system == "pegs_round") ? peg_spacing_default_pegs_round :
     (mounting_system == "pegs_multiboard") ? peg_spacing_default_pegs_multiboard :
@@ -254,12 +294,15 @@ cube_height    = max(((mounting_system == "screws") ? 50 : (mounting_system == "
 front_wall_thickness = (multiboard_simplicity_walls && front_wall_type == "multiboard") ? multiboard_simplicity_plate_thickness :
                        (front_wall_type == "multiconnect") ? wall_thickness + 2.5 : wall_thickness;
 back_wall_thickness = (mounting_system == "multiconnect") ? wall_thickness + 2.5 : wall_thickness;
-inner_cavity_front_x = -inner_depth / 2;
-inner_cavity_back_x = inner_cavity_front_x + inner_depth;
+inner_cavity_front_x = -bin_inner_depth / 2;
+inner_cavity_back_x = inner_cavity_front_x + bin_inner_depth;
 outer_front_x = inner_cavity_front_x - front_wall_thickness;
 outer_back_x = inner_cavity_back_x + back_wall_thickness;
 outer_depth = outer_back_x - outer_front_x;
-extended_notch_max_depth = inner_depth + front_wall_thickness;
+// Gridfinity: limit the corners, so the cavity never cuts into the corner of a Gridfinity bin.
+bin_corner_radius = gridfinity ? min(corner_radius, gf_cell_corner_r + min(side_wall_thickness, front_wall_thickness)) : corner_radius;
+chamfer_outer_leg = gridfinity ? min(chamfer_outer_leg_default, gf_max_cavity_chamfer + min(side_wall_thickness, front_wall_thickness)) : chamfer_outer_leg_default;
+extended_notch_max_depth = bin_inner_depth + front_wall_thickness;
 extended_notch_depth_safe = min(max(extended_notch_depth, 0), extended_notch_max_depth);
 bottom_pattern_ring_width = 3.6;
 honeycomb_wall_width = 3.6;
@@ -268,31 +311,31 @@ honeycomb_hole_radius = honeycomb_flat_size / sqrt(3);
 honeycomb_pitch_radius = (honeycomb_flat_size + honeycomb_wall_width) / sqrt(3);
 honeycomb_x_pitch = 1.5 * honeycomb_pitch_radius;
 honeycomb_y_pitch = sqrt(3) * honeycomb_pitch_radius;
-honeycomb_fill_half_x = inner_depth / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
-honeycomb_fill_half_y = inner_width / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
+honeycomb_fill_half_x = bin_inner_depth / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
+honeycomb_fill_half_y = bin_inner_width / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
 honeycomb_cols = max(0, ceil(honeycomb_fill_half_x / honeycomb_x_pitch) + 1);
 honeycomb_rows = max(0, ceil(honeycomb_fill_half_y / honeycomb_y_pitch) + 1);
-front_honeycomb_fill_half_y = inner_width / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
-front_honeycomb_fill_half_z = inner_height / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
+front_honeycomb_fill_half_y = bin_inner_width / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
+front_honeycomb_fill_half_z = bin_inner_height / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
 front_honeycomb_cols = max(0, ceil(front_honeycomb_fill_half_y / honeycomb_x_pitch) + 1);
 front_honeycomb_rows = max(0, ceil(front_honeycomb_fill_half_z / honeycomb_y_pitch) + 1);
-side_honeycomb_fill_half_x = inner_depth / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
-side_honeycomb_fill_half_z = inner_height / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
+side_honeycomb_fill_half_x = bin_inner_depth / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
+side_honeycomb_fill_half_z = bin_inner_height / 2 - bottom_pattern_ring_width - honeycomb_hole_radius;
 side_honeycomb_cols = max(0, ceil(side_honeycomb_fill_half_x / honeycomb_x_pitch) + 1);
 side_honeycomb_rows = max(0, ceil(side_honeycomb_fill_half_z / honeycomb_y_pitch) + 1);
 perforated_hole_radius = perforated_hole_diameter / 2;
 perforated_x_pitch = perforated_hole_diameter + perforated_wall_width;
 perforated_y_pitch = sqrt(3) * perforated_x_pitch / 2;
-perforated_fill_half_x = inner_depth / 2 - bottom_pattern_ring_width - perforated_hole_radius;
-perforated_fill_half_y = inner_width / 2 - bottom_pattern_ring_width - perforated_hole_radius;
+perforated_fill_half_x = bin_inner_depth / 2 - bottom_pattern_ring_width - perforated_hole_radius;
+perforated_fill_half_y = bin_inner_width / 2 - bottom_pattern_ring_width - perforated_hole_radius;
 perforated_cols = max(0, ceil(perforated_fill_half_x / perforated_x_pitch) + 1);
 perforated_rows = max(0, ceil(perforated_fill_half_y / perforated_y_pitch) + 1);
-front_perforated_fill_half_y = inner_width / 2 - bottom_pattern_ring_width - perforated_hole_radius;
-front_perforated_fill_half_z = inner_height / 2 - bottom_pattern_ring_width - perforated_hole_radius;
+front_perforated_fill_half_y = bin_inner_width / 2 - bottom_pattern_ring_width - perforated_hole_radius;
+front_perforated_fill_half_z = bin_inner_height / 2 - bottom_pattern_ring_width - perforated_hole_radius;
 front_perforated_cols = max(0, ceil(front_perforated_fill_half_y / perforated_x_pitch) + 1);
 front_perforated_rows = max(0, ceil(front_perforated_fill_half_z / perforated_y_pitch) + 1);
-side_perforated_fill_half_x = inner_depth / 2 - bottom_pattern_ring_width - perforated_hole_radius;
-side_perforated_fill_half_z = inner_height / 2 - bottom_pattern_ring_width - perforated_hole_radius;
+side_perforated_fill_half_x = bin_inner_depth / 2 - bottom_pattern_ring_width - perforated_hole_radius;
+side_perforated_fill_half_z = bin_inner_height / 2 - bottom_pattern_ring_width - perforated_hole_radius;
 side_perforated_cols = max(0, ceil(side_perforated_fill_half_x / perforated_x_pitch) + 1);
 side_perforated_rows = max(0, ceil(side_perforated_fill_half_z / perforated_y_pitch) + 1);
 multiboard_layer_thickness = 0.2;
@@ -325,20 +368,20 @@ multiboard_peg_hole_thread_h2 = multiboard_peg_hole_thread_pitch - 0.5;
 multiboard_layer_separation = abs(-multiboard_height % multiboard_layer_thickness) + multiboard_layer_thickness;
 multiboard_stack_height = multiboard_height + multiboard_layer_separation;
 multiboard_hole_max_radius = max(multiboard_multihole_thin_bound_circle_d / 2, multiboard_peg_hole_thin_size / 2);
-multiboard_fill_half_x = inner_depth / 2 - bottom_pattern_ring_width;
-multiboard_fill_half_y = inner_width / 2 - bottom_pattern_ring_width;
+multiboard_fill_half_x = bin_inner_depth / 2 - bottom_pattern_ring_width;
+multiboard_fill_half_y = bin_inner_width / 2 - bottom_pattern_ring_width;
 multiboard_grid_extent_x = multiboard_fill_half_x + multiboard_cell_size + multiboard_size_l_offset;
 multiboard_grid_extent_y = multiboard_fill_half_y + multiboard_cell_size + multiboard_size_l_offset;
 multiboard_cols = max(0, ceil(multiboard_grid_extent_x / multiboard_cell_size) + 1);
 multiboard_rows = max(0, ceil(multiboard_grid_extent_y / multiboard_cell_size) + 1);
-front_multiboard_fill_half_y = inner_width / 2 - bottom_pattern_ring_width;
-front_multiboard_fill_half_z = inner_height / 2 - bottom_pattern_ring_width;
+front_multiboard_fill_half_y = bin_inner_width / 2 - bottom_pattern_ring_width;
+front_multiboard_fill_half_z = bin_inner_height / 2 - bottom_pattern_ring_width;
 front_multiboard_grid_extent_y = front_multiboard_fill_half_y + multiboard_cell_size + multiboard_size_l_offset;
 front_multiboard_grid_extent_z = front_multiboard_fill_half_z + multiboard_cell_size + multiboard_size_l_offset;
 front_multiboard_cols = max(0, ceil(front_multiboard_grid_extent_y / multiboard_cell_size) + 1);
 front_multiboard_rows = max(0, ceil(front_multiboard_grid_extent_z / multiboard_cell_size) + 1);
-side_multiboard_fill_half_x = inner_depth / 2 - bottom_pattern_ring_width;
-side_multiboard_fill_half_z = inner_height / 2 - bottom_pattern_ring_width;
+side_multiboard_fill_half_x = bin_inner_depth / 2 - bottom_pattern_ring_width;
+side_multiboard_fill_half_z = bin_inner_height / 2 - bottom_pattern_ring_width;
 side_multiboard_grid_extent_x = side_multiboard_fill_half_x + multiboard_cell_size + multiboard_size_l_offset;
 side_multiboard_grid_extent_z = side_multiboard_fill_half_z + multiboard_cell_size + multiboard_size_l_offset;
 side_multiboard_cols = max(0, ceil(side_multiboard_grid_extent_x / multiboard_cell_size) + 1);
@@ -359,12 +402,12 @@ rail_top_offset_from_cube_top = 5.5; // rail top starts this far below cube top
 rail_mount_z = cube_height - rail_top_offset_from_cube_top - rail_source_top_y;
 chamfer_back_inset = ((corner_type == "chamfer") || (corner_type == "chamfered")) ? chamfer_outer_leg : 0;
 cube_width     = max(0, outer_width - 2 * chamfer_back_inset);
-// Mounts are placed on the flat part of a wall only: rounded corners take corner_radius off
+// Mounts are placed on the flat part of a wall only: rounded corners take bin_corner_radius off
 // each end and chamfered corners take chamfer_back_inset. That only limits how many fittings fit;
 // the pitch itself is never scaled, so every fitting lands on a board hole.
-rounded_mount_inset = (corner_type == "rounded") ? corner_radius : 0;
+rounded_mount_inset = (corner_type == "rounded") ? bin_corner_radius : 0;
 // The back wall only keeps that inset when its corners are rounded; square back corners leave the full width.
-back_mount_inset = (corner_type == "rounded" && rounded_corners == "all") ? corner_radius : 0;
+back_mount_inset = (corner_type == "rounded" && rounded_corners == "all") ? bin_corner_radius : 0;
 back_mount_width = max(0, cube_width - 2 * back_mount_inset);
 front_mount_span = max(0, outer_width - 2 * chamfer_back_inset - 2 * rounded_mount_inset);
 side_mount_span = max(0, outer_depth - 2 * chamfer_back_inset - 2 * rounded_mount_inset);
@@ -471,7 +514,7 @@ back_mount_extent =
     (mounting_system == "rails_lite_multibin") ? (rail_cols - 1) * rail_spacing_x + rail_back_width :
     (mounting_system == "screws") ? (screw_cols - 1) * screw_spacing_x + screw_head_hole_width :
     0;
-back_corner_r = (corner_type == "rounded" && rounded_corners == "all") ? min(corner_radius, max(0, (cube_width - back_mount_extent) / 2 - fitting_edge_clearance)) : 0;
+back_corner_r = (corner_type == "rounded" && rounded_corners == "all") ? min(bin_corner_radius, max(0, (cube_width - back_mount_extent) / 2 - fitting_edge_clearance)) : 0;
 // Maximum row count when the top row keeps its clearance and the lowest hook stays above the bottom.
 skadis_rows = (skadis_cols > 0) ? max(1, floor((skadis_top_row_anchor_z - skadis_hook_bottom_extent) / skadis_spacing_z) + 1) : 0;
 // Single row stays centred unless that would violate the top clearance; multi-row layouts anchor the top row.
@@ -492,8 +535,8 @@ cube_x = outer_back_x - cube_depth;
 screw_head_slot_depth = 2;
 
 // Cavity outline: inner corner radii and chamfer, concentric with the shell's corners.
-cavity_corner_r = max(1, corner_radius - min(side_wall_thickness, front_wall_thickness));
-cavity_back_corner_r = (back_corner_r >= corner_radius) ? cavity_corner_r : max(0, back_corner_r - side_wall_thickness);
+cavity_corner_r = max(1, bin_corner_radius - min(side_wall_thickness, front_wall_thickness));
+cavity_back_corner_r = (back_corner_r >= bin_corner_radius) ? cavity_corner_r : max(0, back_corner_r - side_wall_thickness);
 cavity_chamfer = max(0.5, chamfer_outer_leg - min(side_wall_thickness, front_wall_thickness));
 
 // Lid. The skirt is a thin ring along the cavity outline, lid_clearance smaller per side. On low bins
@@ -502,12 +545,12 @@ cavity_chamfer = max(0.5, chamfer_outer_leg - min(side_wall_thickness, front_wal
 lid_skirt_thickness = 1.6;                 // four 0.4 mm lines
 lid_tab_width_max = 15;                    // grip tab on the front edge of the top plate
 // Narrow bins: the tab stays on the straight part of the front edge.
-lid_tab_width = max(4, min(lid_tab_width_max, outer_width - 2 * ((corner_type == "rounded") ? corner_radius : (corner_type == "chamfered") ? chamfer_outer_leg : 0)));
+lid_tab_width = max(4, min(lid_tab_width_max, outer_width - 2 * ((corner_type == "rounded") ? bin_corner_radius : (corner_type == "chamfered") ? chamfer_outer_leg : 0)));
 lid_tab_length = lid_tab ? 4 : 0;          // how far the tab sticks out in front of the bin
 lid_gap = 5;                               // gap between the bin and the lid on the print bed
 lid_has_raised_back = cube_height > height + 0.001;
 lid_plate_back_x = lid_has_raised_back ? inner_cavity_back_x - lid_clearance : outer_back_x;
-lid_skirt_depth_safe = max(0, min(lid_skirt_depth, inner_height - 1));
+lid_skirt_depth_safe = max(0, min(lid_skirt_depth, bin_inner_height - 1));
 // With a raised back the skirt is open at the back: the raised back already keeps the lid from
 // sliding backward, and the open back lets the lid hinge against it (back edge first, then press
 // the front down; lift it off by the front). The side strips stop lid_skirt_depth before the wall.
@@ -665,7 +708,7 @@ module honeycomb_bottom_negative() {
 module front_wall_honeycomb_negative() {
     if (front_honeycomb_fill_half_y > 0 && front_honeycomb_fill_half_z > 0)
         let(
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             y_mid = 0,
             clip_half_y = front_honeycomb_fill_half_y + honeycomb_hole_radius,
             clip_half_z = front_honeycomb_fill_half_z + honeycomb_hole_radius,
@@ -697,7 +740,7 @@ module front_wall_honeycomb_negative() {
 module left_wall_honeycomb_negative() {
     if (side_honeycomb_fill_half_x > 0 && side_honeycomb_fill_half_z > 0)
         let(
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             x_mid = side_rail_mid_x,
             clip_half_x = side_honeycomb_fill_half_x + honeycomb_hole_radius,
             clip_half_z = side_honeycomb_fill_half_z + honeycomb_hole_radius,
@@ -724,7 +767,7 @@ module left_wall_honeycomb_negative() {
 module right_wall_honeycomb_negative() {
     if (side_honeycomb_fill_half_x > 0 && side_honeycomb_fill_half_z > 0)
         let(
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             x_mid = side_rail_mid_x,
             clip_half_x = side_honeycomb_fill_half_x + honeycomb_hole_radius,
             clip_half_z = side_honeycomb_fill_half_z + honeycomb_hole_radius
@@ -750,7 +793,7 @@ module right_wall_honeycomb_negative() {
 module front_wall_perforated_negative() {
     if (front_perforated_fill_half_y > 0 && front_perforated_fill_half_z > 0)
         let(
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_y = front_perforated_fill_half_y + perforated_hole_radius,
             clip_half_z = front_perforated_fill_half_z + perforated_hole_radius,
             wall_x_min = outer_front_x - 0.01
@@ -779,7 +822,7 @@ module left_wall_perforated_negative() {
     if (side_perforated_fill_half_x > 0 && side_perforated_fill_half_z > 0)
         let(
             x_mid = side_rail_mid_x,
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_x = side_perforated_fill_half_x + perforated_hole_radius,
             clip_half_z = side_perforated_fill_half_z + perforated_hole_radius,
             wall_y_min = -outer_width / 2 - 0.01
@@ -808,7 +851,7 @@ module right_wall_perforated_negative() {
     if (side_perforated_fill_half_x > 0 && side_perforated_fill_half_z > 0)
         let(
             x_mid = side_rail_mid_x,
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_x = side_perforated_fill_half_x + perforated_hole_radius,
             clip_half_z = side_perforated_fill_half_z + perforated_hole_radius,
             wall_y_max = outer_width / 2 + 0.01
@@ -1066,7 +1109,7 @@ module multiboard_bottom_holes_negative() {
 module front_wall_multiboard_open_negative() {
     if (front_multiboard_fill_half_y > 0 && front_multiboard_fill_half_z > 0)
         let(
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_y = front_multiboard_fill_half_y,
             clip_half_z = front_multiboard_fill_half_z,
             wall_x_min = outer_front_x - 0.01
@@ -1096,7 +1139,7 @@ module front_wall_multiboard_open_negative() {
 module front_wall_multiboard_holes_negative() {
     if (front_multiboard_fill_half_y > 0 && front_multiboard_fill_half_z > 0)
         let(
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_y = front_multiboard_fill_half_y,
             clip_half_z = front_multiboard_fill_half_z,
             wall_x_min = outer_front_x - 0.01
@@ -1133,7 +1176,7 @@ module left_wall_multiboard_open_negative() {
     if (side_multiboard_fill_half_x > 0 && side_multiboard_fill_half_z > 0)
         let(
             x_mid = side_rail_mid_x,
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_x = side_multiboard_fill_half_x,
             clip_half_z = side_multiboard_fill_half_z,
             wall_y_min = -outer_width / 2 - 0.01
@@ -1164,7 +1207,7 @@ module left_wall_multiboard_holes_negative() {
     if (side_multiboard_fill_half_x > 0 && side_multiboard_fill_half_z > 0)
         let(
             x_mid = side_rail_mid_x,
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_x = side_multiboard_fill_half_x,
             clip_half_z = side_multiboard_fill_half_z,
             wall_y_min = -outer_width / 2 - 0.01
@@ -1201,7 +1244,7 @@ module right_wall_multiboard_open_negative() {
     if (side_multiboard_fill_half_x > 0 && side_multiboard_fill_half_z > 0)
         let(
             x_mid = side_rail_mid_x,
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_x = side_multiboard_fill_half_x,
             clip_half_z = side_multiboard_fill_half_z,
             wall_y_max = outer_width / 2 + 0.01
@@ -1232,7 +1275,7 @@ module right_wall_multiboard_holes_negative() {
     if (side_multiboard_fill_half_x > 0 && side_multiboard_fill_half_z > 0)
         let(
             x_mid = side_rail_mid_x,
-            z_mid = bottom_thickness_safe + inner_height / 2,
+            z_mid = bottom_thickness_safe + bin_inner_height / 2,
             clip_half_x = side_multiboard_fill_half_x,
             clip_half_z = side_multiboard_fill_half_z,
             wall_y_max = outer_width / 2 + 0.01
@@ -1372,7 +1415,7 @@ module rectangular_bin() {
             // Main bin shell
             translate([outer_front_x, -outer_width / 2, 0])
                 if (corner_type == "rounded")
-                    rounded_box_front_back(outer_depth, outer_width, height, corner_radius, back_corner_r, $fn = 48);
+                    rounded_box_front_back(outer_depth, outer_width, height, bin_corner_radius, back_corner_r, $fn = 48);
                 else if (corner_type == "chamfered")
                     chamfered_box(outer_depth, outer_width, height, chamfer_outer_leg);
                 else
@@ -1384,7 +1427,7 @@ module rectangular_bin() {
             if (corner_type == "rounded")
                 intersection() {
                     translate([outer_front_x, -outer_width / 2, 0])
-                        rounded_box_front_back(outer_depth, outer_width, cube_height, corner_radius, back_corner_r, $fn = 48);
+                        rounded_box_front_back(outer_depth, outer_width, cube_height, bin_corner_radius, back_corner_r, $fn = 48);
                     translate([cube_x, -cube_width / 2, 0])
                         cube([cube_depth, cube_width, cube_height]);
                 }
@@ -1393,26 +1436,30 @@ module rectangular_bin() {
                     cube([cube_depth, cube_width, cube_height]);
         }
 
-        // Inner cavity
-        translate([inner_cavity_front_x, -inner_width / 2, bottom_thickness_safe])
-            if (corner_type == "rounded")
-                rounded_box_front_back(inner_depth, inner_width, inner_height + 0.01, cavity_corner_r, cavity_back_corner_r, $fn = 48);
-            else if (corner_type == "chamfered")
-                chamfered_box(inner_depth, inner_width, inner_height + 0.01, cavity_chamfer);
-            else
-                cube([inner_depth, inner_width, inner_height + 0.01]);
+        // Inner cavity, minus the ribs of the Gridfinity grid
+        difference() {
+            translate([inner_cavity_front_x, -bin_inner_width / 2, bottom_thickness_safe])
+                if (corner_type == "rounded")
+                    rounded_box_front_back(bin_inner_depth, bin_inner_width, bin_inner_height + 0.01, cavity_corner_r, cavity_back_corner_r, $fn = 48);
+                else if (corner_type == "chamfered")
+                    chamfered_box(bin_inner_depth, bin_inner_width, bin_inner_height + 0.01, cavity_chamfer);
+                else
+                    cube([bin_inner_depth, bin_inner_width, bin_inner_height + 0.01]);
+            if (gridfinity_grid_floor)
+                gridfinity_floor_ribs();
+        }
 
         // Optional U-shaped opening on the front wall. The cut runs 1 mm into the cavity: the
         // polygonal rounded cavity puts the inner wall face up to 0.19 mm behind its nominal place,
         // which would otherwise leave a thin film across the notch.
         if (notch_enabled)
             translate([outer_front_x - 0.01, -notch_width / 2, bottom_thickness_safe])
-                cube([front_wall_thickness + 1.01, notch_width, height - bottom_thickness_safe + 0.02]);
+                cube([front_wall_thickness + (gridfinity_grid_floor ? 3 : 1.01), notch_width, height - bottom_thickness_safe + 0.02]);
 
         // Optional bottom slot extension from front wall towards the centre
         if (notch_enabled && extend_notch)
             translate([outer_front_x - 0.01, -notch_width / 2, -0.01])
-                cube([extended_notch_depth_safe + 0.02, notch_width, bottom_thickness_safe + 0.02]);
+                cube([extended_notch_depth_safe + 0.02, notch_width, bottom_thickness_safe + floor_grid_height + 0.02]);
 
         // Bottom pattern
         if (bottom_type == "honeycomb")
@@ -1461,12 +1508,12 @@ module rectangular_bin() {
 
         if (front_wall_type == "magnets" && magnets > 0) {
             wall_offset = 1;
-            span_y = inner_width - 2 * wall_offset;
-            span_z = inner_height - 2 * wall_offset;
+            span_y = bin_inner_width - 2 * wall_offset;
+            span_z = bin_inner_height - 2 * wall_offset;
 
             if (magnets == 1) {
                 front_mag_y = 0;
-                front_mag_z = bottom_thickness_safe + inner_height / 2;
+                front_mag_z = bottom_thickness_safe + bin_inner_height / 2;
                 if (magnet_mounting == "top")
                     translate([inner_cavity_front_x + 0.01, front_mag_y, front_mag_z])
                         rotate([0, -90, 0])
@@ -1486,7 +1533,7 @@ module rectangular_bin() {
                 gap_y = best[3];
                 gap_z = best[4];
                 y_start = -span_y / 2 + gap_y + magnet_cav_d / 2;
-                z_start = bottom_thickness_safe + (inner_height - span_z) / 2 + gap_z + magnet_cav_d / 2;
+                z_start = bottom_thickness_safe + (bin_inner_height - span_z) / 2 + gap_z + magnet_cav_d / 2;
 
                 for (row = [0:rows - 1])
                     for (col = [0:cols - 1]) {
@@ -1510,14 +1557,14 @@ module rectangular_bin() {
 
         if (left_wall_type == "magnets" && magnets > 0) {
             wall_offset = 1;
-            span_x = inner_depth - 2 * wall_offset;
-            span_z = inner_height - 2 * wall_offset;
+            span_x = bin_inner_depth - 2 * wall_offset;
+            span_z = bin_inner_height - 2 * wall_offset;
 
             if (magnets == 1) {
                 left_mag_x = side_rail_mid_x;
-                left_mag_z = bottom_thickness_safe + inner_height / 2;
+                left_mag_z = bottom_thickness_safe + bin_inner_height / 2;
                 if (magnet_mounting == "top")
-                    translate([left_mag_x, -inner_width / 2 + 0.01, left_mag_z])
+                    translate([left_mag_x, -bin_inner_width / 2 + 0.01, left_mag_z])
                         rotate([90, 0, 0])
                             cylinder(h = magnet_cav_h + 0.02, d = magnet_cav_d, $fn = 64);
                 else if (magnet_mounting == "enclosed")
@@ -1535,14 +1582,14 @@ module rectangular_bin() {
                 gap_x = best[3];
                 gap_z = best[4];
                 x_start = side_rail_mid_x - span_x / 2 + gap_x + magnet_cav_d / 2;
-                z_start = bottom_thickness_safe + (inner_height - span_z) / 2 + gap_z + magnet_cav_d / 2;
+                z_start = bottom_thickness_safe + (bin_inner_height - span_z) / 2 + gap_z + magnet_cav_d / 2;
 
                 for (row = [0:rows - 1])
                     for (col = [0:cols - 1]) {
                         mag_x = x_start + col * (magnet_cav_d + gap_x);
                         mag_z = z_start + row * (magnet_cav_d + gap_z);
                         if (magnet_mounting == "top")
-                            translate([mag_x, -inner_width / 2 + 0.01, mag_z])
+                            translate([mag_x, -bin_inner_width / 2 + 0.01, mag_z])
                                 rotate([90, 0, 0])
                                     cylinder(h = magnet_cav_h + 0.02, d = magnet_cav_d, $fn = 64);
                         else if (magnet_mounting == "enclosed")
@@ -1559,14 +1606,14 @@ module rectangular_bin() {
 
         if (right_wall_type == "magnets" && magnets > 0) {
             wall_offset = 1;
-            span_x = inner_depth - 2 * wall_offset;
-            span_z = inner_height - 2 * wall_offset;
+            span_x = bin_inner_depth - 2 * wall_offset;
+            span_z = bin_inner_height - 2 * wall_offset;
 
             if (magnets == 1) {
                 right_mag_x = side_rail_mid_x;
-                right_mag_z = bottom_thickness_safe + inner_height / 2;
+                right_mag_z = bottom_thickness_safe + bin_inner_height / 2;
                 if (magnet_mounting == "top")
-                    translate([right_mag_x, inner_width / 2 - 0.01, right_mag_z])
+                    translate([right_mag_x, bin_inner_width / 2 - 0.01, right_mag_z])
                         rotate([-90, 0, 0])
                             cylinder(h = magnet_cav_h + 0.02, d = magnet_cav_d, $fn = 64);
                 else if (magnet_mounting == "enclosed")
@@ -1584,14 +1631,14 @@ module rectangular_bin() {
                 gap_x = best[3];
                 gap_z = best[4];
                 x_start = side_rail_mid_x - span_x / 2 + gap_x + magnet_cav_d / 2;
-                z_start = bottom_thickness_safe + (inner_height - span_z) / 2 + gap_z + magnet_cav_d / 2;
+                z_start = bottom_thickness_safe + (bin_inner_height - span_z) / 2 + gap_z + magnet_cav_d / 2;
 
                 for (row = [0:rows - 1])
                     for (col = [0:cols - 1]) {
                         mag_x = x_start + col * (magnet_cav_d + gap_x);
                         mag_z = z_start + row * (magnet_cav_d + gap_z);
                         if (magnet_mounting == "top")
-                            translate([mag_x, inner_width / 2 - 0.01, mag_z])
+                            translate([mag_x, bin_inner_width / 2 - 0.01, mag_z])
                                 rotate([-90, 0, 0])
                                     cylinder(h = magnet_cav_h + 0.02, d = magnet_cav_d, $fn = 64);
                         else if (magnet_mounting == "enclosed")
@@ -1611,13 +1658,15 @@ module rectangular_bin() {
             magnet_z = (magnet_mounting == "top")      ? bottom_thickness_safe - magnet_cav_h :
                        (magnet_mounting == "enclosed") ? (bottom_thickness_safe - magnet_cav_h - magnet_embed_depth) :
                        /* bottom */                      0;
+            // Pockets that open at the top also go through the ribs of the Gridfinity grid.
+            pocket_h = magnet_cav_h + (magnet_mounting == "top" ? floor_grid_height : 0);
             if (effective_magnets == 1) {
                 translate([0, 0, magnet_z])
-                    cylinder(h = magnet_cav_h, d = magnet_cav_d, $fn = 64);
+                    cylinder(h = pocket_h, d = magnet_cav_d, $fn = 64);
             } else {
                 wall_offset = 1;
-                span_x = inner_depth - 2 * wall_offset;
-                span_y = inner_width - 2 * wall_offset;
+                span_x = bin_inner_depth - 2 * wall_offset;
+                span_y = bin_inner_width - 2 * wall_offset;
                 best = _magnet_layout(effective_magnets, span_x, span_y);
                 cols = best[1];
                 rows = best[2];
@@ -1629,7 +1678,7 @@ module rectangular_bin() {
                 for (row = [0:rows - 1])
                     for (col = [0:cols - 1])
                         translate([x_start + col * (magnet_cav_d + gap_x), y_start + row * (magnet_cav_d + gap_y), magnet_z])
-                            cylinder(h = magnet_cav_h, d = magnet_cav_d, $fn = 64);
+                            cylinder(h = pocket_h, d = magnet_cav_d, $fn = 64);
             }
         }
 
@@ -1769,16 +1818,106 @@ module rectangular_bin() {
 
 rectangular_bin();
 
-if (lid_enabled)
+if (lid_enabled && gridfinity_lid)
+    gridfinity_tray_print_position()
+        gridfinity_tray();
+else if (lid_enabled)
     lid_print_position()
         lid();
+
+// --- Gridfinity ---
+// Rounded rectangle in 2D, centered; $fn = 48 keeps the flat sides at their exact place.
+module gf_rect(size, r) {
+    hull()
+        for (x = [-1, 1], y = [-1, 1])
+            translate([x * (size.x / 2 - r), y * (size.y / 2 - r)])
+                circle(r = r, $fn = 48);
+}
+
+// Solid through a profile of [inset, z] points: at each z the outline size, inset per side.
+module gf_profile(size, r, profile) {
+    for (i = [0:len(profile) - 2])
+        hull()
+            for (p = [profile[i], profile[i + 1]])
+                // Each part starts 0.001 mm inside the one below it, so all parts form one solid.
+                translate([0, 0, p[1] - (i > 0 && p == profile[i] ? 0.001 : 0)])
+                    linear_extrude(height = 0.001)
+                        gf_rect(size - 2 * [p[0], p[0]], r - p[0]);
+}
+
+// Start and length in mm of each cell along an axis; a half unit comes first when half_first is set, else last.
+function gf_cells(units, half_first) =
+    let(whole = floor(units), half = units - whole,
+        shift = (half_first && half > 0) ? gf_pitch / 2 : 0)
+    concat([for (i = [0:1:whole - 1]) [shift + i * gf_pitch, gf_pitch]],
+           half > 0 ? [[half_first ? 0 : whole * gf_pitch, gf_pitch / 2]] : []);
+
+// Pockets of the grid, in bin coordinates; z = 0 is the floor a bin stands on. Half units go to the
+// front and to the +y side.
+module gf_grid_pockets() {
+    for (cx = gf_cells(gf_units_x, true), cy = gf_cells(gf_units_y, false))
+        translate([inner_cavity_front_x + cx[0] + cx[1] / 2, -bin_inner_width / 2 + cy[0] + cy[1] / 2, 0])
+            gf_profile([cx[1], cy[1]], gf_cell_corner_r,
+                [[2.85, 0], [2.15, 0.7], [2.15, 2.5], [0.25, gf_grid_height], [0.25, gf_grid_height + 1]]);
+}
+
+// The ribs reach 1 mm into the walls, so they are one solid with them.
+module gridfinity_floor_ribs() {
+    difference() {
+        translate([inner_cavity_front_x - 1, -bin_inner_width / 2 - 1, bottom_thickness_safe - 1])
+            cube([bin_inner_depth + 2, bin_inner_width + 2, gf_grid_height + 1]);
+        translate([0, 0, bottom_thickness_safe])
+            gf_grid_pockets();
+    }
+}
+
+// Tray that sits on the bin, with a grid on top. z = 0 is the underside of the feet. Half-unit feet
+// fit on any mix of whole and half bins inside; in an empty bin the sloped underside rests on the rim.
+gf_tray_overhang = min(3, wall_thickness, side_wall_thickness, front_wall_thickness);
+gf_tray_floor_z = gf_foot_height + max(1, lid_thickness);
+gf_tray_height = gf_tray_floor_z + gf_grid_height;
+gf_tray_seat_z = gf_foot_height + gf_bin_gap / 2;  // height that meets the inner edge of the rim
+gf_tray_back_x = lid_has_raised_back ? inner_cavity_back_x - 0.15 : inner_cavity_back_x + gf_tray_overhang;
+
+module gridfinity_tray() {
+    half = gf_pitch / 2;
+    center_x = (inner_cavity_front_x + inner_cavity_back_x) / 2;
+    body = [bin_inner_depth, bin_inner_width] - [gf_bin_gap, gf_bin_gap];
+    slope = gf_tray_overhang + gf_bin_gap / 2;
+    difference() {
+        union() {
+            for (i = [0:gf_units_x * 2 - 1], j = [0:gf_units_y * 2 - 1])
+                translate([inner_cavity_front_x + (i + 0.5) * half, -bin_inner_width / 2 + (j + 0.5) * half, 0])
+                    gf_profile([half - gf_bin_gap, half - gf_bin_gap], gf_bin_corner_r,
+                        [[2.95, 0], [2.15, 0.8], [2.15, 2.6], [0, gf_foot_height], [0, gf_foot_height + 0.5]]);
+            // Plate: 45 degree slope out to the overhang, straight above it, cut off in front of a raised back.
+            intersection() {
+                translate([center_x, 0, 0])
+                    gf_profile(body, gf_bin_corner_r,
+                        [[0, gf_foot_height], [-slope, gf_foot_height + slope], [-slope, gf_tray_height]]);
+                translate([outer_front_x - 10, -outer_width / 2 - 10, 0])
+                    cube([gf_tray_back_x - outer_front_x + 10, outer_width + 20, gf_tray_height + 1]);
+            }
+        }
+        translate([0, 0, gf_tray_floor_z])
+            gf_grid_pockets();
+    }
+}
+
+// The tray prints as it is used, on its feet, next to the bin along its shorter side.
+module gridfinity_tray_print_position() {
+    if (lid_in_front)
+        translate([outer_front_x - lid_gap - gf_tray_back_x, 0, 0]) children();
+    else
+        translate([0, outer_width + lid_gap, 0]) children();
+}
 
 // --- Lid ---
 // Outer outline of the shell in 2D, in bin coordinates.
 module shell_outline_2d() {
     translate([outer_front_x, -outer_width / 2])
         if (corner_type == "rounded")
-            projection() rounded_box_front_back(outer_depth, outer_width, 1, corner_radius, back_corner_r, $fn = 48);
+            projection() rounded_box_front_back(outer_depth, outer_width, 1, bin_corner_radius, back_corner_r, $fn = 48);
         else if (corner_type == "chamfered")
             projection() chamfered_box(outer_depth, outer_width, 1, chamfer_outer_leg);
         else
@@ -1787,13 +1926,13 @@ module shell_outline_2d() {
 
 // Cavity outline in 2D, in bin coordinates; same modules and $fn as the cavity, so the facets line up.
 module cavity_outline_2d() {
-    translate([inner_cavity_front_x, -inner_width / 2])
+    translate([inner_cavity_front_x, -bin_inner_width / 2])
         if (corner_type == "rounded")
-            projection() rounded_box_front_back(inner_depth, inner_width, 1, cavity_corner_r, cavity_back_corner_r, $fn = 48);
+            projection() rounded_box_front_back(bin_inner_depth, bin_inner_width, 1, cavity_corner_r, cavity_back_corner_r, $fn = 48);
         else if (corner_type == "chamfered")
-            projection() chamfered_box(inner_depth, inner_width, 1, cavity_chamfer);
+            projection() chamfered_box(bin_inner_depth, bin_inner_width, 1, cavity_chamfer);
         else
-            square([inner_depth, inner_width]);
+            square([bin_inner_depth, bin_inner_width]);
 }
 
 // The lid as it sits on the bin: the top plate from z = 0 to lid_thickness, the skirt below it.
@@ -2044,14 +2183,14 @@ module mb_simplicity_bottom_holes_negative() {
 
 // plate frame -> front wall: plate x = world Y, plate y = world Z, plate z = world X (into the bin)
 module mb_simplicity_front_wall_holes_negative() {
-    translate([outer_front_x, 0, bottom_thickness_safe + inner_height / 2])
+    translate([outer_front_x, 0, bottom_thickness_safe + bin_inner_height / 2])
         multmatrix([[0, 0, 1, 0], [1, 0, 0, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
             mb_simplicity_holes_in_rect(front_multiboard_fill_half_y, front_multiboard_fill_half_z);
 }
 
 // plate frame -> side walls: plate x = world X, plate y = world Z, plate z = world Y
 module mb_simplicity_side_wall_holes_negative(wall_y_min) {
-    translate([side_rail_mid_x, wall_y_min, bottom_thickness_safe + inner_height / 2])
+    translate([side_rail_mid_x, wall_y_min, bottom_thickness_safe + bin_inner_height / 2])
         multmatrix([[1, 0, 0, 0], [0, 0, 1, 0], [0, 1, 0, 0], [0, 0, 0, 1]])
             mb_simplicity_holes_in_rect(side_multiboard_fill_half_x, side_multiboard_fill_half_z);
 }

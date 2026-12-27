@@ -3,7 +3,7 @@
     {
       "id": "rectangular-bin",
       "title": "Rectangular Bin",
-      "description": "Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, with optional MultiBoard, rail or slot walls.",
+      "description": "Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, with optional MultiBoard, rail or slot walls. Sizes in millimeters or Gridfinity units.",
       "scad": "bin.scad",
       "presets": "bin.json",
       "image": "images/bin-simplicity-snaps.png",
@@ -12,6 +12,7 @@
       },
       "openGroups": [
         "Bin",
+        "Gridfinity size (when size system is Gridfinity)",
         "Mounting system"
       ],
       "visibility": {
@@ -321,24 +322,91 @@
           ]
         },
         "debug_heavy_fases": false,
-        "lid_clearance": {
-          "lid_enabled": [
-            true
-          ]
-        },
+        "lid_clearance": [
+          {
+            "lid_enabled": [
+              true
+            ],
+            "size_system": [
+              "millimeters"
+            ]
+          },
+          {
+            "lid_enabled": [
+              true
+            ],
+            "lid_type": [
+              "flat"
+            ]
+          }
+        ],
         "lid_thickness": {
           "lid_enabled": [
             true
           ]
         },
-        "lid_skirt_depth": {
-          "lid_enabled": [
-            true
+        "lid_skirt_depth": [
+          {
+            "lid_enabled": [
+              true
+            ],
+            "size_system": [
+              "millimeters"
+            ]
+          },
+          {
+            "lid_enabled": [
+              true
+            ],
+            "lid_type": [
+              "flat"
+            ]
+          }
+        ],
+        "lid_tab": [
+          {
+            "lid_enabled": [
+              true
+            ],
+            "size_system": [
+              "millimeters"
+            ]
+          },
+          {
+            "lid_enabled": [
+              true
+            ],
+            "lid_type": [
+              "flat"
+            ]
+          }
+        ],
+        "group:Gridfinity size (when size system is Gridfinity)": {
+          "size_system": [
+            "gridfinity"
           ]
         },
-        "lid_tab": {
+        "inner_width": {
+          "size_system": [
+            "millimeters"
+          ]
+        },
+        "inner_depth": {
+          "size_system": [
+            "millimeters"
+          ]
+        },
+        "inner_height": {
+          "size_system": [
+            "millimeters"
+          ]
+        },
+        "lid_type": {
           "lid_enabled": [
             true
+          ],
+          "size_system": [
+            "gridfinity"
           ]
         }
       }

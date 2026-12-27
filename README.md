@@ -7,6 +7,7 @@ Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, wr
 ## Features
 
 - **Size:** inner width, depth and height, wall and bottom thickness
+- **Gridfinity size (optional):** set `size_system` to `gridfinity` to size the bin in Gridfinity units instead of millimeters, so Gridfinity bins fit inside. Width and depth go in steps of half a unit (42 mm per unit), height in units of 7 mm. Bins as high as the holder end level with the rim and their stacking lips stick out, so more bins stack on top. `gridfinity_floor` is flat (any mix of whole and half bins) or a grid that holds each bin in place; half cells are at the front and on one side. Corner radius and chamfer are limited so they clear the bins. A width of 0.5 is too narrow for an openGrid snap.
 - **MultiBoard generation:** `multiboard_generation` picks Simplicity plates (Dec 2026+, default) or original plates for snaps, pegs and MultiBoard bottoms and walls. On Simplicity plates the top row gets a Hooked snap (insert at an angle, top first) and the lower rows get Click snaps; pegs are PegClicks that end flush with the back of the plate; MultiBoard bottoms and walls are 6.2 mm thick with a Medium (25 mm) or Large (50 mm) hole grid (`multiboard_plate_grid`).
 - **Mounting systems:** round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps (Simplicity Click/Hooked, or original normal, moderate and heavy weight), SKÅDIS hooks, openGrid snaps (standard, Lite and Lite Basic), Multibin Lite rails, Multiconnect slots and screws
 - **Fitting spacing:** a base distance (default per mounting system, or custom with `peg_spacing`) that the number of fittings setting builds on (`number_of_fittings`: minimum, which uses the fewest fittings (at least 2) with no spacing wider than `max_fitting_distance`, 180 mm; normal; or maximum). Every fitting keeps at least `fitting_edge_clearance` (3 mm) free to the edge of its wall on both sides
@@ -16,6 +17,9 @@ Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, wr
 - **Walls:** left, right and front each solid, honeycomb, perforated, MultiBoard, Multibin Lite rails, Multiconnect slots, screws or magnets
 - **Magnets:** in the bottom, with the pocket open at the bottom or top, or enclosed
 - **Lid (optional, off by default):** `lid_enabled` adds a friction-fit lid, placed next to the bin upside down so it prints without supports (in front of a wide bin, beside a deep one). The top plate follows the bin's outer outline and corner shape and has a small grip tab on the front edge (`lid_tab`, on by default); on low bins, where the back wall rises above the rest, it stops against that raised back. A thin skirt underneath fits inside the bin with `lid_clearance` per side. On low bins the skirt is open at the back, so the lid hinges against the raised back: put the back edge in first, press the front down, and lift it off by the front (default 0.25 mm; raise it if the lid is too tight, lower it if it is loose). `lid_thickness` sets the top plate (2 mm) and `lid_skirt_depth` how far the skirt reaches into the bin (5 mm).
+- **Gridfinity tray (optional):** with the Gridfinity size system, `lid_type` can be `gridfinity`: a tray with a Gridfinity grid on top. Its half-unit feet stand on the stacking lips of the bins inside; on an empty holder the tray rests on the rim. It prints on its feet, without supports. The flat lid does not close over bins that reach the rim.
+
+  ![Holder with Gridfinity bins, the tray and bins on top](images/bin-gridfinity.png)
 
 ## Usage
 
