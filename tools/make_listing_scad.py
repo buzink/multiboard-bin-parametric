@@ -55,7 +55,7 @@ def _entry(title, method, generation, pitch, board, connector, fixed, keep_tabs,
 # switches MultiBoard bottoms and walls between Simplicity and original plates).
 LISTINGS = {
     "snaps": _entry(
-        "Bins for new MultiBoard Simplicity (snaps)", "snaps_multiboard", "simplicity", 25,
+        "MultiBoard Simplicity Bins – Parametric, Snap-On", "snaps_multiboard", "simplicity", 25,
         "MultiBoard Simplicity", "MultiBoard snaps",
         # multiboard_snap_type is for original plates only.
         {"multiboard_snap_type": '"normal"', **SNAP_COMMON}, ["MultiBoard Snap tweaks"],
@@ -69,7 +69,7 @@ LISTINGS = {
         "openGrid boards", "openGrid snaps", {}, ["openGrid snap tweaks"],
     ),
     "skadis": _entry(
-        "Bins for IKEA SKÅDIS (hooks)", "hooks_skadis", None, 40,
+        "IKEA SKÅDIS Bins – Parametric, Custom Size", "hooks_skadis", None, 40,
         "IKEA SKÅDIS pegboards", "SKÅDIS hooks", {}, [],
     ),
     "pegboard": _entry(
@@ -104,6 +104,24 @@ LISTINGS = {
     ),
 }
 
+# Listings with the short profile set (see doc/listing-improvements.md): three single bins and two
+# files with all widths, instead of 16 files. Customize opens on the Medium size.
+STARTER_LISTINGS = ("snaps", "skadis")
+# name: (outer width in grid cells per pitch, inner depth, inner height), in profile order
+STARTER_SIZES = {
+    "Medium": ({25: 4, 28: 4, 40: 3}, 80, 70),
+    "Small": ({25: 3, 28: 3, 40: 2}, 40, 40),
+    "Large": ({25: 6, 28: 5, 40: 4}, 80, 100),
+}
+WALLS = 6  # two default side walls of 3 mm
+
+
+def starter_size(name: str, pitch: int) -> tuple[int, int, int]:
+    """Inner width, depth and height of a starter bin."""
+    cells, depth, height = STARTER_SIZES[name]
+    return cells[pitch] * pitch - WALLS, depth, height
+
+
 SECTION_RE = re.compile(r"^/\*\s*\[(?P<name>[^\]]+)\]\s*\*/\s*$")
 ASSIGN_RE = re.compile(r"^(?P<name>[A-Za-z_][A-Za-z0-9_]*)\s*=")
 
@@ -114,6 +132,10 @@ def make_listing(key: str) -> Path:
 
     hidden_index = next(i for i, line in enumerate(lines) if SECTION_RE.match(line) and "Hidden" in line)
     head, tail = lines[:hidden_index], lines[hidden_index:]
+
+    defaults: dict[str, int] = {}
+    if key in STARTER_LISTINGS:
+        defaults = dict(zip(("inner_width", "inner_depth", "inner_height"), starter_size("Medium", cfg["pitch"])))
 
     out: list[str] = []
     moved: list[str] = []
@@ -139,6 +161,8 @@ def make_listing(key: str) -> Path:
             continue
         out += pending_comments
         pending_comments = []
+        if assign and assign.group("name") in defaults:
+            line = f"{assign.group('name')} = {defaults[assign.group('name')]};"
         out.append(line)
     out += pending_comments
 

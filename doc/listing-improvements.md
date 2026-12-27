@@ -1,6 +1,7 @@
 # Proposal: better MakerWorld listings
 
-Date: 2026-12-27. Status: **proposal, nothing changed on MakerWorld**. Covers the 11 bin listings
+Date: 2026-12-27. Status: **nothing changed on MakerWorld**. The user approved preparing
+the two pilot listings (2026-12-27); their files are ready, see below. The rest is a proposal. Covers the 11 bin listings
 (this repo) and the 11 round listings (`multiboard-round-tray-parametric`).
 
 ## Pilot first
@@ -13,6 +14,20 @@ Change two live listings, then compare after two weeks: **MultiBoard Simplicity 
 |---|---|---|---|---|
 | Bins, MultiBoard Simplicity (snaps) | 2 | 1 | 2 | 10 |
 | Bins, IKEA SKÅDIS (hooks) | 0 | 0 | 0 | 1 |
+
+### Pilot files
+
+`export/listings/{snaps,skadis}/starter/` (not in git) holds the 5 3MF files in upload order, their
+images, names and descriptions (`profiles.json`), the listing SCAD, the description and the title and tags.
+Rebuild with:
+
+```sh
+python3 tools/make_listing_scad.py skadis
+python3 tools/generate_bin_multi_plate_3mf.py --starter skadis
+```
+
+`tools/makerworld_profiles.js` only knows the old set of 16; do not use it for these 5 profiles.
+Still needed: new photos, and the user's OK before replacing the live profiles.
 
 ## Print profiles
 

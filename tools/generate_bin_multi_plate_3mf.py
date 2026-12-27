@@ -32,7 +32,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from make_listing_scad import LISTINGS  # noqa: E402
+from make_listing_scad import LISTINGS, STARTER_LISTINGS, STARTER_SIZES, starter_size  # noqa: E402
 
 
 def _run_png_render(cmd: list[str], attempts: int = 3) -> None:
@@ -114,6 +114,8 @@ class Job:
     inner_widths: list[float]
     pitch: float
     project_template_alias: str | None = None
+    printer: str | None = None  # small or medium; None = from the file name
+    size_name: str | None = None  # Small, Medium or Large for a single starter bin
 
 
 @dataclass
@@ -167,6 +169,8 @@ def _plate_name(inner_width: float, inner_depth: float, inner_height: float) -> 
 
 
 def _job_printer(job: Job) -> str:
+    if job.printer:
+        return job.printer
     return "small" if job.output.stem.endswith("_small") else "medium"
 
 
@@ -179,6 +183,13 @@ def _title_and_description(job: Job) -> tuple[str, str]:
     min_w, max_w = _width_range(job)
     title = f"Depth {_float_text(job.inner_depth)} mm, height {_float_text(job.inner_height)} mm, widths {min_w}-{max_w} mm"
     printer = "A1 mini and larger printers" if _job_printer(job) == "small" else "A1 and larger printers"
+    if job.size_name:
+        size = " x ".join(_float_text(v) for v in (job.inner_widths[0], job.inner_depth, job.inner_height))
+        return f"{job.size_name} bin, {size} mm inside", "\n".join([
+            f"Bin for {cfg['board']}, {cfg['connector']}",
+            f"Inside: {size} mm (width x depth x height)",
+            f"For {printer}",
+        ])
     description = "\n".join([
         f"Bin for {cfg['board']}, {cfg['connector']}",
         f"Inner depth {_float_text(job.inner_depth)} mm, inner height {_float_text(job.inner_height)} mm",
@@ -282,6 +293,10 @@ def _render_profile_image(scad_path: Path, job: Job, output_png: Path) -> None:
         (f"Inner widths {min_w} to {max_w} mm, one size per plate", 46, False),
         (f"{connector} for {cfg['board']}, {printer}", 40, False),
     ]
+    if job.size_name:
+        size = " x ".join(_float_text(v) for v in (width, job.inner_depth, job.inner_height))
+        lines[0] = (f"{job.size_name} bin", 72, True)
+        lines[1] = (f"{size} mm inside (width x depth x height)", 46, False)
     draw = ImageDraw.Draw(canvas)
     panel_top = 860
     draw.rectangle([(0, panel_top), canvas.size], fill=(34, 34, 34))
@@ -888,6 +903,47 @@ def _generate_batch_jobs(
     return jobs
 
 
+def _generate_starter_jobs(key: str) -> list[Job]:
+    """The short profile set of a listing: Medium, Small, Large, and all widths in two sizes."""
+    cfg = LISTINGS[key]
+    pitch = cfg["pitch"]
+    folder = PROJECT_ROOT / "export" / "listings" / key / "starter"
+    common = {
+        "key": key, "mounting_method": cfg["method"], "multiboard_generation": cfg["generation"] or "simplicity",
+        "pitch": pitch, "project_template_alias": "a1_mini", "printer": "small",
+    }
+    jobs = []
+    for idx, name in enumerate(STARTER_SIZES, start=1):
+        width, depth, height = starter_size(name, pitch)
+        jobs.append(Job(
+            output=folder / f"{idx}-bin-{cfg['tag']}-{name.lower()}.3mf", inner_depth=float(depth),
+            inner_height=float(height), inner_widths=[float(width)], size_name=name, **common,
+        ))
+    widths = [inner_width_for(n, pitch) for n in width_counts(pitch)[0]]
+    for idx, (depth, height) in enumerate(((80, 70), (40, 40)), start=len(jobs) + 1):
+        jobs.append(Job(
+            output=folder / f"{idx}-bin-{cfg['tag']}-all-widths-d{depth}-h{height}.3mf", inner_depth=float(depth),
+            inner_height=float(height), inner_widths=widths, **common,
+        ))
+    return jobs
+
+
+def _write_starter_json(key: str, jobs: list[Job]) -> None:
+    """Write starter/profiles.json: file, name and description of every profile, in upload order."""
+    profiles = []
+    for job in jobs:
+        title, description = _title_and_description(job)
+        if len(title) > 50:
+            raise ValueError(f"Profile name longer than 50 characters: {title}")
+        body = "".join(f"<p>{html.escape(line)}.</p>" for line in description.split("\n"))
+        profiles.append({
+            "file": job.output.name, "name": title, "plates": len(job.inner_widths),
+            "description": body + "<p>0.2mm layer, 3 walls, 15% infill</p>",
+        })
+    path = jobs[0].output.parent / "profiles.json"
+    path.write_text(json.dumps(profiles, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
 def _write_profiles_json(jobs: list[Job]) -> None:
     """Write export/listings/<key>/profiles.json: the profile names and the cfg for makerworld_profiles.js."""
     for key in dict.fromkeys(job.key for job in jobs):
@@ -909,6 +965,7 @@ def _build_arg_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--scad", default=str(PROJECT_ROOT / "bin.scad"), help="Path to bin.scad")
     parser.add_argument("--batch", action="store_true", help="Generate 16 3MF files per listing (all listings, or one with --single-method)")
+    parser.add_argument("--starter", choices=STARTER_LISTINGS, help="Generate the short set of 5 3MF files for this listing in export/listings/<key>/starter/")
     parser.add_argument("--dryrun", action="store_true", help="Show what would be generated without rendering (requires --batch)")
     parser.add_argument("--single-method", help="Batch mode: only the listing(s) with this mounting_system (for example opengrid_snap)")
     parser.add_argument(
@@ -953,7 +1010,16 @@ def main() -> int:
     profile_render_scad = Path(args.profile_renders) if args.profile_renders else None
     all_warnings: list[str] = []
 
-    if args.batch:
+    if args.starter:
+        jobs = _generate_starter_jobs(args.starter)
+        jobs[0].output.parent.mkdir(parents=True, exist_ok=True)
+        for job in jobs:
+            template = _resolve_project_template(job.project_template_alias, None)
+            all_warnings += _run_job(scad_path, job, template, render_thumbnails=True)
+            _write_job_html(job, profile_render_scad or scad_path)
+            print(f"Generated {job.output.name} with {len(job.inner_widths)} plate(s)")
+        _write_starter_json(args.starter, jobs)
+    elif args.batch:
         export_dir = PROJECT_ROOT / "export" / "3mf"
         jobs = _generate_batch_jobs(export_dir, args.single_method, args.single_generation)
         if not jobs:
