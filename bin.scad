@@ -1835,23 +1835,26 @@ color(part_color)
     back_fittings();
 
 // --- Gridfinity ---
-// Rounded rectangle in 2D, centered; $fn = 48 keeps the flat sides at their exact place.
-module gf_rect(size, r) {
-    hull()
-        for (x = [-1, 1], y = [-1, 1])
-            translate([x * (size.x / 2 - r), y * (size.y / 2 - r)])
-                circle(r = r, $fn = 48);
-}
+// Outline of a centered rounded rectangle, counterclockwise, with 13 points per corner.
+function gf_outline(size, r) =
+    [for (corner = [0:3], step = [0:12])
+        let(angle = corner * 90 + step * 7.5,
+            center = [(corner == 0 || corner == 3) ? 1 : -1, corner < 2 ? 1 : -1])
+        [center.x * (size.x / 2 - r) + r * cos(angle), center.y * (size.y / 2 - r) + r * sin(angle)]];
 
-// Solid through a profile of [inset, z] points: at each z the outline size, inset per side.
+// Solid through a profile of [inset, z] points: at each z the outline size, inset per side. This is one
+// polyhedron on purpose: stacking thin slices leaves slivers, and the OpenSCAD version of the web
+// customizer then closes some grid pockets with stray faces.
 module gf_profile(size, r, profile) {
-    for (i = [0:len(profile) - 2])
-        hull()
-            for (p = [profile[i], profile[i + 1]])
-                // Each part starts 0.001 mm inside the one below it, so all parts form one solid.
-                translate([0, 0, p[1] - (i > 0 && p == profile[i] ? 0.001 : 0)])
-                    linear_extrude(height = 0.001)
-                        gf_rect(size - 2 * [p[0], p[0]], r - p[0]);
+    n = 52;
+    top = len(profile) - 1;
+    polyhedron(
+        points = [for (p = profile, q = gf_outline(size - 2 * [p[0], p[0]], r - p[0])) [q.x, q.y, p[1]]],
+        faces = concat(
+            [[for (i = [0:n - 1]) i]],
+            [for (k = [0:top - 1], i = [0:n - 1])
+                [k * n + i, (k + 1) * n + i, (k + 1) * n + (i + 1) % n, k * n + (i + 1) % n]],
+            [[for (i = [n - 1:-1:0]) top * n + i]]));
 }
 
 // Start and length in mm of each cell along an axis; a half unit comes first when half_first is set, else last.
