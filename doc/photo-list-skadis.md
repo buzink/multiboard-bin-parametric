@@ -53,3 +53,8 @@ detail. Do not use Apple Clean Up or other AI edits; cropping and light are fine
 - [ ] All bins are level and sharp, and no contents hide a bin.
 - [ ] No faces, addresses or labels with personal details in view.
 - [ ] Location data removed on export.
+
+## Renders
+
+Until real photos exist, `export/listings/skadis/renders/` has a 3D render of each shot (made with
+`tools/skadis_renders/`). Renders are model images, not real photos.
