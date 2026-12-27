@@ -1816,14 +1816,23 @@ module rectangular_bin() {
     }
 }
 
-rectangular_bin();
+// One color for all parts. Without it OpenSCAD gives cut faces a second color in 3MF files, and
+// slicers then assign those faces to a second filament.
+part_color = "#F9D72C";
 
-if (lid_enabled && gridfinity_lid)
-    gridfinity_tray_print_position()
-        gridfinity_tray();
-else if (lid_enabled)
-    lid_print_position()
-        lid();
+color(part_color)
+    rectangular_bin();
+
+color(part_color)
+    if (lid_enabled && gridfinity_lid)
+        gridfinity_tray_print_position()
+            gridfinity_tray();
+    else if (lid_enabled)
+        lid_print_position()
+            lid();
+
+color(part_color)
+    back_fittings();
 
 // --- Gridfinity ---
 // Rounded rectangle in 2D, centered; $fn = 48 keeps the flat sides at their exact place.
@@ -2370,117 +2379,117 @@ module skadis_hook() {
 }
 
 // --- Pegs on the back face of the cube ---
-if (mounting_system == "pegs_round") {
-    // top J-hook peg row anchored to the top of the cube
-    // top peg Z = cube_height - peg_d_base/2 - peg_offset
-    // bottom peg Z = top peg Z - peg_spacing
-    for (col = [0:peg_cols - 1]) {
-        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
-        difference() {
-            translate([cube_x + cube_depth, y_off, cube_height - peg_d_base / 2 - peg_offset - peg_spacing_effective])
-                rotate([0, 90, 0])
-                    cylinder(h = peg_length, d1 = peg_d_base, d2 = peg_d_tip, $fn = 32);
-            cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
-        }
-    }
-    // top J-hook peg row
-    for (col = [0:peg_cols - 1]) {
-        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
-        difference() {
-            translate([cube_x + cube_depth, y_off, cube_height - peg_d_base / 2 - peg_offset])
-                j_hook();
-            cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
-        }
-    }
-} else if (mounting_system == "pegs_multiboard") {
-    // one multiboard peg per column; anchored to the top of the cube
-    // peg object bounding box Z [0.000, 34.950], so Z offset = cube_height - 34.950
-    for (col = [0:peg_cols - 1]) {
-        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
-        difference() {
-            if (multiboard_simplicity)
-                translate([cube_x + cube_depth, y_off, cube_height - 36.8])
-                    multiboard_peg_pair(peg_spacing_effective) multiboard_pegclick_mount();
-            else
-                translate([cube_x + cube_depth - 1, y_off + 9.664 - 13.4, cube_height - 34.950])
-                    multiboard_peg_pair(peg_spacing_effective) multiboard_peg_mounts(1);
-            cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
-        }
-    }
-} else if (mounting_system == "push_fit_multiboard") {
-    // push-fit pieces tiled on the cube wall using their 13.5 mm footprint
-    for (col = [0:push_fit_cols - 1]) {
-        y_off = (col - (push_fit_cols - 1) / 2) * push_fit_spacing_x;
-        for (row = [0:push_fit_rows - 1]) {
-            z_off = push_fit_row_start_z + row * push_fit_spacing_z;
+module back_fittings() {
+    if (mounting_system == "pegs_round") {
+        // top J-hook peg row anchored to the top of the cube
+        // top peg Z = cube_height - peg_d_base/2 - peg_offset
+        // bottom peg Z = top peg Z - peg_spacing
+        for (col = [0:peg_cols - 1]) {
+            y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
             difference() {
-                translate([cube_x + cube_depth, y_off, z_off])
+                translate([cube_x + cube_depth, y_off, cube_height - peg_d_base / 2 - peg_offset - peg_spacing_effective])
                     rotate([0, 90, 0])
-                        rotate([0, 0, 90])
-                            push_fit_object1(1);
+                        cylinder(h = peg_length, d1 = peg_d_base, d2 = peg_d_tip, $fn = 32);
                 cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
             }
         }
-    }
-} else if (mounting_system == "snaps_multiboard") {
-    // multiboard snaps tiled on the cube wall
-    for (col = [0:multiboard_snap_cols - 1]) {
-        y_off = (col - (multiboard_snap_cols - 1) / 2) * multiboard_snap_spacing_x;
-        for (row = [0:multiboard_snap_rows - 1]) {
-            z_off = multiboard_snap_row_start_z + row * multiboard_snap_spacing_z;
-            // Conditional snap type: use multiboard_snap_type only for top row if not normal, otherwise normal
-            snap_type = (row == multiboard_snap_rows - 1 && multiboard_snap_type != "normal") ? multiboard_snap_type : "normal";
+        // top J-hook peg row
+        for (col = [0:peg_cols - 1]) {
+            y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
+            difference() {
+                translate([cube_x + cube_depth, y_off, cube_height - peg_d_base / 2 - peg_offset])
+                    j_hook();
+                cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+            }
+        }
+    } else if (mounting_system == "pegs_multiboard") {
+        // one multiboard peg per column; anchored to the top of the cube
+        // peg object bounding box Z [0.000, 34.950], so Z offset = cube_height - 34.950
+        for (col = [0:peg_cols - 1]) {
+            y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
             difference() {
                 if (multiboard_simplicity)
-                    translate([cube_x + cube_depth, y_off, z_off])
-                        rotate([90, 0, 90])
-                            if (row == multiboard_snap_rows - 1 && multiboard_simplicity_top_snap == "hooked")
-                                mb_simplicity_hooked_snap(holdingTolerance);
-                            else
-                                mb_simplicity_click_snap(holdingTolerance);
+                    translate([cube_x + cube_depth, y_off, cube_height - 36.8])
+                        multiboard_peg_pair(peg_spacing_effective) multiboard_pegclick_mount();
                 else
-                    translate([cube_x + cube_depth + multiboard_snap_depth / 2, y_off, z_off])
-                        rotate([90, 0, 0])
-                            rotate([0, -90, 0])
-                                mb_original_snap(holdingTolerance, snap_type, debug_heavy_fases);
+                    translate([cube_x + cube_depth - 1, y_off + 9.664 - 13.4, cube_height - 34.950])
+                        multiboard_peg_pair(peg_spacing_effective) multiboard_peg_mounts(1);
                 cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
             }
         }
-    }
-} else if (mounting_system == "hooks_skadis") {
-    // SKADIS hooks on peg_spacing grid, anchored from the cube top.
-    for (col = [0:skadis_cols - 1]) {
-        y_off = (col - (skadis_cols - 1) / 2) * skadis_spacing_x;
-        for (row = [0:skadis_rows - 1]) {
-            z_off = skadis_top_row_start_z - row * skadis_spacing_z;
-            difference() {
-                translate([cube_x + cube_depth, y_off + skadis_hook_width / 2, z_off])
-                    rotate([0, 0, -90])
-                        skadis_hook();
-                cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+    } else if (mounting_system == "push_fit_multiboard") {
+        // push-fit pieces tiled on the cube wall using their 13.5 mm footprint
+        for (col = [0:push_fit_cols - 1]) {
+            y_off = (col - (push_fit_cols - 1) / 2) * push_fit_spacing_x;
+            for (row = [0:push_fit_rows - 1]) {
+                z_off = push_fit_row_start_z + row * push_fit_spacing_z;
+                difference() {
+                    translate([cube_x + cube_depth, y_off, z_off])
+                        rotate([0, 90, 0])
+                            rotate([0, 0, 90])
+                                push_fit_object1(1);
+                    cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+                }
             }
         }
-    }
-} else if (mounting_system == "opengrid_snap") {
-    // openGrid bare snaps tiled on the cube wall
-    for (col = [0:opengrid_snap_cols - 1]) {
-        y_off = (col - (opengrid_snap_cols - 1) / 2) * opengrid_snap_spacing_x;
-        for (row = [0:opengrid_snap_rows - 1]) {
-            z_off = opengrid_snap_row_start_z + row * opengrid_snap_spacing_z;
-            // Conditional snap body type: Directional only for top row if requested, Symmetric for all others
-            snap_body_type = (row == opengrid_snap_rows - 1 && opengrid_snap_body == "Directional") ? "Directional" : "Symmetric";
-            difference() {
-                translate([cube_x + cube_depth, y_off - og_snap_width / 2, z_off - 12.1])
-                    rotate([0, 90, 0])
-                        rotate([0, 0, 90])
-                            opengrid_bare_snap(snap_body_type, opengrid_snap_fitment, opengrid_snap_thickness);
-                cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+    } else if (mounting_system == "snaps_multiboard") {
+        // multiboard snaps tiled on the cube wall
+        for (col = [0:multiboard_snap_cols - 1]) {
+            y_off = (col - (multiboard_snap_cols - 1) / 2) * multiboard_snap_spacing_x;
+            for (row = [0:multiboard_snap_rows - 1]) {
+                z_off = multiboard_snap_row_start_z + row * multiboard_snap_spacing_z;
+                // Conditional snap type: use multiboard_snap_type only for top row if not normal, otherwise normal
+                snap_type = (row == multiboard_snap_rows - 1 && multiboard_snap_type != "normal") ? multiboard_snap_type : "normal";
+                difference() {
+                    if (multiboard_simplicity)
+                        translate([cube_x + cube_depth, y_off, z_off])
+                            rotate([90, 0, 90])
+                                if (row == multiboard_snap_rows - 1 && multiboard_simplicity_top_snap == "hooked")
+                                    mb_simplicity_hooked_snap(holdingTolerance);
+                                else
+                                    mb_simplicity_click_snap(holdingTolerance);
+                    else
+                        translate([cube_x + cube_depth + multiboard_snap_depth / 2, y_off, z_off])
+                            rotate([90, 0, 0])
+                                rotate([0, -90, 0])
+                                    mb_original_snap(holdingTolerance, snap_type, debug_heavy_fases);
+                    cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+                }
+            }
+        }
+    } else if (mounting_system == "hooks_skadis") {
+        // SKADIS hooks on peg_spacing grid, anchored from the cube top.
+        for (col = [0:skadis_cols - 1]) {
+            y_off = (col - (skadis_cols - 1) / 2) * skadis_spacing_x;
+            for (row = [0:skadis_rows - 1]) {
+                z_off = skadis_top_row_start_z - row * skadis_spacing_z;
+                difference() {
+                    translate([cube_x + cube_depth, y_off + skadis_hook_width / 2, z_off])
+                        rotate([0, 0, -90])
+                            skadis_hook();
+                    cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+                }
+            }
+        }
+    } else if (mounting_system == "opengrid_snap") {
+        // openGrid bare snaps tiled on the cube wall
+        for (col = [0:opengrid_snap_cols - 1]) {
+            y_off = (col - (opengrid_snap_cols - 1) / 2) * opengrid_snap_spacing_x;
+            for (row = [0:opengrid_snap_rows - 1]) {
+                z_off = opengrid_snap_row_start_z + row * opengrid_snap_spacing_z;
+                // Conditional snap body type: Directional only for top row if requested, Symmetric for all others
+                snap_body_type = (row == opengrid_snap_rows - 1 && opengrid_snap_body == "Directional") ? "Directional" : "Symmetric";
+                difference() {
+                    translate([cube_x + cube_depth, y_off - og_snap_width / 2, z_off - 12.1])
+                        rotate([0, 90, 0])
+                            rotate([0, 0, 90])
+                                opengrid_bare_snap(snap_body_type, opengrid_snap_fitment, opengrid_snap_thickness);
+                    cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
+                }
             }
         }
     }
 }
-
-
 
 // --- Multiboard peg module (from mb-pegs.scad-v2.scad) ---
 // The MultiBoard peg meshes hold two pegs 25 mm apart (lower peg Z 0..13, upper peg Z 25..37).

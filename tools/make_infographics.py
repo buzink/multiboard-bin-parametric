@@ -105,7 +105,7 @@ def scad_source(cut_z: float | None) -> Path:
     if cut_z is None:
         return BIN_SCAD
     text = BIN_SCAD.read_text()
-    call = re.compile(r"^rectangular_bin\(\);\s*$", re.M)
+    call = re.compile(r"^ *rectangular_bin\(\);\s*$", re.M)
     if not call.search(text):
         raise SystemExit("Could not find the final rectangular_bin(); call in bin.scad")
     cut = f"difference() {{ rectangular_bin(); translate([-inner_depth / 2, -inner_width / 2, {cut_z}]) cube([inner_depth, inner_width, 500]); }}\n"

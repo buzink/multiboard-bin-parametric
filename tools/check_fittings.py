@@ -40,6 +40,9 @@ community specification and not with the modules of bin.scad:
 - Gridfinity bins fit on the grid of the tray;
 - every mounting system renders without warnings with the grid floor and the tray.
 
+Part 6 exports 3MF files and checks that they hold one color: with a second color a slicer
+assigns some faces to a second filament.
+
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -49,6 +52,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
@@ -362,9 +366,27 @@ def render_gridfinity(out_dir, system, width):
     return problems or ([] if result.returncode == 0 else [f"openscad exited with {result.returncode}"])
 
 
+# Settings per 3MF color case; every mounting system is a case as well.
+COLOR_CASES = [[f'mounting_system="{system}"'] for system in SYSTEMS] + [
+    ["lid_enabled=true", "notch_enabled=true", 'bottom_type="multiboard"', 'front_wall_type="multiconnect"'],
+    ['size_system="gridfinity"', 'gridfinity_floor="grid"', "lid_enabled=true", 'lid_type="gridfinity"',
+     "magnets=2", 'left_wall_type="screws"', 'right_wall_type="rails_lite_multibin"'],
+]
+
+
+def check_color(out_dir, number):
+    out = Path(out_dir) / f"color-{number}.3mf"
+    result = openscad(["-o", str(out), *[arg for s in COLOR_CASES[number] for arg in ("-D", s)], str(SCAD)])
+    if result.returncode != 0 or not out.exists():
+        return [f"openscad exited with {result.returncode}"]
+    model = zipfile.ZipFile(out).read("3D/3dmodel.model").decode()
+    colors = set(re.findall(r'displaycolor="([^"]+)"', model))
+    return [] if len(colors) <= 1 else [f"{len(colors)} colors: {', '.join(sorted(colors))}"]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 5 (renders)")
+    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 6 (renders)")
     args = parser.parse_args()
     jobs = os.cpu_count() or 4
     failed = 0
@@ -434,6 +456,13 @@ def main():
                     failed += 1
                     print("FAIL gridfinity render", *case, "-", "; ".join(problems[:3]))
             print(f"Gridfinity render: {sum(1 for p in gf_results if not p)}/{len(gf_renders)} cases clean")
+            with ThreadPoolExecutor(jobs) as pool:
+                color_results = list(pool.map(lambda n: check_color(tmp, n), range(len(COLOR_CASES))))
+            for case, problems in zip(COLOR_CASES, color_results):
+                if problems:
+                    failed += 1
+                    print("FAIL color", *case, "-", "; ".join(problems))
+            print(f"3MF color: {sum(1 for p in color_results if not p)}/{len(COLOR_CASES)} cases pass")
     sys.exit(1 if failed else 0)
 
 
