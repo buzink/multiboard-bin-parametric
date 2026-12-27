@@ -17,7 +17,10 @@ setting, width, corner type and fitting spacing, and checks these rules:
 
 Part 2 renders every mounting system once and fails on any OpenSCAD warning or error.
 
-Part 3 renders the bin with the lid on for every corner type, for a low bin (with a raised
+Part 3 renders a chamfered bin with every mounting system, and with every fitting type on the
+front and side walls, and measures in the mesh that neighboring fittings are exactly one pitch apart.
+
+Part 4 renders the bin with the lid on for every corner type, for a low bin (with a raised
 back, with and without the grip tab), a tall bin and a deep bin, and checks the lid's size:
 
 - the top plate is as wide as the bin's outside;
@@ -45,7 +48,7 @@ SYSTEMS = ["pegs_round", "pegs_multiboard", "push_fit_multiboard", "snaps_multib
            "hooks_skadis", "opengrid_snap", "rails_lite_multibin", "multiconnect", "screws"]
 MODES = ["minimum", "normal", "maximum"]
 WIDTHS = [25, 60, 100, 220, 400]
-CORNERS = ["square", "rounded"]
+CORNERS = ["square", "rounded", "chamfered"]
 SPACINGS = [0, 30]
 EPS = 1e-6
 MIN_EDGE = 3.0  # agreed minimum free space between a fitting and the wall edge, in mm
@@ -60,9 +63,18 @@ c = mounting_system == "snaps_multiboard" ? [multiboard_snap_base_cols, multiboa
     [peg_base_cols, peg_cols, peg_spacing_x, peg_like_mount_w];
 echo(str("LAYOUT ", peg_spacing_effective, " ", c[0], " ", c[1], " ", c[2], " ", c[3], " ",
     back_mount_width, " ", cube_width, " ", back_corner_r, " ", back_mount_extent, " ",
-    back_mount_span_scale, " ", fitting_edge_clearance, " ", max_fitting_distance));
+    fitting_edge_clearance, " ", max_fitting_distance));
 """
 
+WALL_FITTINGS = ["rails_lite_multibin", "multiconnect", "screws"]
+MESH_SIZE = (220, 150)  # inner width and depth: at least two fittings on every wall
+MESH_TOL = 0.01  # mm; rounding of the STL coordinates
+MESH_SCAD = """f = front_wall_type == "screws" ? [front_screw_cols, front_screw_spacing_x, side_screw_cols, side_screw_spacing_x] :
+    front_wall_type == "multiconnect" ? [front_peg_cols, front_peg_spacing_x, side_peg_cols, side_peg_spacing_x] :
+    [front_rail_cols, front_rail_spacing_x, side_rail_cols, side_rail_spacing_x];
+echo(str("MESH ", c[1], " ", c[2], " ", f[0], " ", f[1], " ", f[2], " ", f[3], " ", outer_front_x, " ",
+    outer_back_x, " ", outer_width, " ", side_rail_mid_x, " ", chamfer_outer_leg));
+"""
 
 LID_CORNERS = ["square", "rounded", "chamfered"]
 LID_BINS = {  # name: (inner_width, inner_depth, inner_height, grip tab)
@@ -100,7 +112,7 @@ def check_layout(case, values):
     system, mode, width, corner, spacing = case
     if values is None:
         return ["no layout echoed"]
-    (base_pitch, base_cols, cols, pitch, fit_w, mount_w, cube_w, corner_r, extent, scale,
+    (base_pitch, base_cols, cols, pitch, fit_w, mount_w, cube_w, corner_r, extent,
      clearance, max_distance) = map(float, values)
     errors = []
     if cols >= 2:
@@ -119,7 +131,7 @@ def check_layout(case, values):
             if cols != fewest:
                 errors.append(f"minimum has {cols:g} fittings, expected {fewest}")
     if cols >= 1:
-        used = (cols - 1) * pitch * scale + fit_w
+        used = (cols - 1) * pitch + fit_w
         edge = max((mount_w - used) / 2, (cube_w - used) / 2)
         if edge < MIN_EDGE - EPS:
             errors.append(f"edge clearance {edge:.2f} < {MIN_EDGE}")
@@ -139,6 +151,49 @@ def render(out_dir, system):
     if result.returncode != 0 and not problems:
         problems.append(f"openscad exited with {result.returncode}")
     return problems
+
+
+def check_mesh(mesh_file, out_dir, where, system):
+    """Measure the fitting positions of a chamfered bin; where is "back" or "walls"."""
+    out = Path(out_dir) / f"mesh-{where}-{system}.stl"
+    settings = [f'mounting_system="{system}"'] if where == "back" else [
+        f'{wall}_wall_type="{system}"' for wall in ("front", "left", "right")]
+    settings += ['corner_type="chamfered"', 'number_of_fittings="minimum"',
+                 f"inner_width={MESH_SIZE[0]}", f"inner_depth={MESH_SIZE[1]}"]
+    result = openscad(["-o", str(out), "--export-format", "asciistl",
+                       *[arg for setting in settings for arg in ("-D", setting)], str(mesh_file)])
+    errors = [line for line in result.stderr.splitlines()
+              if re.search(r"WARNING|ERROR", line) and "NoError" not in line]
+    match = re.search(r"MESH ([^\"]+)", result.stderr)
+    if errors or not match or not out.exists():
+        return errors or ["no mesh values echoed"]
+    (back_cols, back_pitch, front_cols, front_pitch, side_cols, side_pitch, front_x, back_x,
+     outer_w, side_mid_x, leg) = map(float, match.group(1).split())
+    points = set(stl_vertices(out))
+    # For each wall: (fittings, pitch, points as (along the wall, outward from its face, up), flat half).
+    half_w, half_d = outer_w / 2 - leg, (back_x - front_x) / 2 - leg
+    if where == "back":
+        walls = {"back": (back_cols, back_pitch, [(y, x - back_x, z) for x, y, z in points], half_w)}
+    else:
+        walls = {
+            "front": (front_cols, front_pitch, [(y, front_x - x, z) for x, y, z in points], half_w),
+            "left": (side_cols, side_pitch, [(x - side_mid_x, -y - outer_w / 2, z) for x, y, z in points], half_d),
+            "right": (side_cols, side_pitch, [(x - side_mid_x, y - outer_w / 2, z) for x, y, z in points], half_d),
+        }
+    for name, (cols, pitch, wall_points, half) in walls.items():
+        # Points on or outside the wall face, without the corners of the wall itself.
+        fitting = [p for p in wall_points if p[1] > -MESH_TOL and abs(p[0]) < half - 1]
+        first = [p for p in fitting if p[0] < -(cols - 2) * pitch / 2 - MESH_TOL]
+        if cols < 2 or not first:
+            errors.append(f"{name}: no two fittings to measure")
+            continue
+        # The first fitting, moved one pitch, must fall on the next one.
+        missing = [p for p in first if not any(
+            abs(p[0] + pitch - q[0]) < MESH_TOL and abs(p[1] - q[1]) < MESH_TOL
+            and abs(p[2] - q[2]) < MESH_TOL for q in fitting)]
+        if missing:
+            errors.append(f"{name}: {len(missing)}/{len(first)} points not repeated at pitch {pitch:g}")
+    return errors
 
 
 def stl_vertices(path):
@@ -206,7 +261,7 @@ def check_lid(lid_file, out_dir, corner, bin_name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-render", action="store_true", help="skip part 2 (renders)")
+    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 4 (renders)")
     args = parser.parse_args()
     jobs = os.cpu_count() or 4
     failed = 0
@@ -230,6 +285,16 @@ def main():
                     failed += 1
                     print("FAIL render", system, "-", "; ".join(problems[:3]))
             print(f"Render: {sum(1 for p in results if not p)}/{len(SYSTEMS)} mounting systems clean")
+            mesh_file = Path(tmp) / "mesh.scad"
+            mesh_file.write_text(ECHO_SCAD.format(scad=SCAD) + MESH_SCAD)
+            mesh_cases = [("back", s) for s in SYSTEMS] + [("walls", s) for s in WALL_FITTINGS]
+            with ThreadPoolExecutor(jobs) as pool:
+                mesh_results = list(pool.map(lambda c: check_mesh(mesh_file, tmp, *c), mesh_cases))
+            for case, problems in zip(mesh_cases, mesh_results):
+                if problems:
+                    failed += 1
+                    print("FAIL mesh", *case, "-", "; ".join(problems[:3]))
+            print(f"Mesh: {sum(1 for p in mesh_results if not p)}/{len(mesh_cases)} chamfered cases pass")
             lid_file = Path(tmp) / "lid.scad"
             lid_file.write_text(LID_SCAD.format(scad=SCAD))
             lid_cases = list(product(LID_CORNERS, LID_BINS))

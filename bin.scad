@@ -359,17 +359,15 @@ rail_top_offset_from_cube_top = 5.5; // rail top starts this far below cube top
 rail_mount_z = cube_height - rail_top_offset_from_cube_top - rail_source_top_y;
 chamfer_back_inset = ((corner_type == "chamfer") || (corner_type == "chamfered")) ? chamfer_outer_leg : 0;
 cube_width     = max(0, outer_width - 2 * chamfer_back_inset);
-back_mount_span_scale = (outer_width > 0) ? cube_width / outer_width : 1;
 // Mounts are placed on the flat part of a wall only: rounded corners take corner_radius off
-// each end. The spacing scale stays chamfer-only, so rounded bins keep the grid pitch.
+// each end and chamfered corners take chamfer_back_inset. That only limits how many fittings fit;
+// the pitch itself is never scaled, so every fitting lands on a board hole.
 rounded_mount_inset = (corner_type == "rounded") ? corner_radius : 0;
 // The back wall only keeps that inset when its corners are rounded; square back corners leave the full width.
 back_mount_inset = (corner_type == "rounded" && rounded_corners == "all") ? corner_radius : 0;
 back_mount_width = max(0, cube_width - 2 * back_mount_inset);
 front_mount_span = max(0, outer_width - 2 * chamfer_back_inset - 2 * rounded_mount_inset);
-front_mount_span_scale = (outer_width > 0) ? (outer_width - 2 * chamfer_back_inset) / outer_width : 1;
 side_mount_span = max(0, outer_depth - 2 * chamfer_back_inset - 2 * rounded_mount_inset);
-side_mount_span_scale = (outer_depth > 0) ? (outer_depth - 2 * chamfer_back_inset) / outer_depth : 1;
 cube_depth     = back_wall_thickness;
 // Largest spacing in mm between neighbouring fittings for the minimum setting.
 max_fitting_distance = 180;
@@ -465,13 +463,13 @@ skadis_mid_z = cube_height / 2;
 // less when even a single mount does not fit on the flat part of the back face (e.g. a 25 mm wide
 // openGrid bin), so the rounding still starts fitting_edge_clearance away from the outer mounts.
 back_mount_extent =
-    (mounting_system == "snaps_multiboard") ? (multiboard_snap_cols - 1) * multiboard_snap_spacing_x * back_mount_span_scale + multiboard_snap_size :
-    (mounting_system == "opengrid_snap") ? (opengrid_snap_cols - 1) * opengrid_snap_spacing_x * back_mount_span_scale + og_snap_width :
-    (mounting_system == "hooks_skadis") ? (skadis_cols - 1) * skadis_spacing_x * back_mount_span_scale + skadis_hook_width :
-    (mounting_system == "push_fit_multiboard") ? (push_fit_cols - 1) * push_fit_spacing_x * back_mount_span_scale + push_fit_diameter :
-    (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard" || mounting_system == "multiconnect") ? (peg_cols - 1) * peg_spacing_x * back_mount_span_scale + peg_like_mount_w :
-    (mounting_system == "rails_lite_multibin") ? (rail_cols - 1) * rail_spacing_x * back_mount_span_scale + rail_back_width :
-    (mounting_system == "screws") ? (screw_cols - 1) * screw_spacing_x * back_mount_span_scale + screw_head_hole_width :
+    (mounting_system == "snaps_multiboard") ? (multiboard_snap_cols - 1) * multiboard_snap_spacing_x + multiboard_snap_size :
+    (mounting_system == "opengrid_snap") ? (opengrid_snap_cols - 1) * opengrid_snap_spacing_x + og_snap_width :
+    (mounting_system == "hooks_skadis") ? (skadis_cols - 1) * skadis_spacing_x + skadis_hook_width :
+    (mounting_system == "push_fit_multiboard") ? (push_fit_cols - 1) * push_fit_spacing_x + push_fit_diameter :
+    (mounting_system == "pegs_round" || mounting_system == "pegs_multiboard" || mounting_system == "multiconnect") ? (peg_cols - 1) * peg_spacing_x + peg_like_mount_w :
+    (mounting_system == "rails_lite_multibin") ? (rail_cols - 1) * rail_spacing_x + rail_back_width :
+    (mounting_system == "screws") ? (screw_cols - 1) * screw_spacing_x + screw_head_hole_width :
     0;
 back_corner_r = (corner_type == "rounded" && rounded_corners == "all") ? min(corner_radius, max(0, (cube_width - back_mount_extent) / 2 - fitting_edge_clearance)) : 0;
 // Maximum row count when the top row keeps its clearance and the lowest hook stays above the bottom.
@@ -1637,21 +1635,21 @@ module rectangular_bin() {
 
         if (mounting_system == "rails_lite_multibin") {
             for (col = [0:rail_cols - 1]) {
-                y_off = (col - (rail_cols - 1) / 2) * rail_spacing_x * back_mount_span_scale;
+                y_off = (col - (rail_cols - 1) / 2) * rail_spacing_x;
                 translate([cube_x + cube_depth, y_off, rail_mount_z])
                     rotate([90, 0, -90])
                         lite_multipoint_rail_negative(1);
             }
         } else if (mounting_system == "multiconnect") {
             for (col = [0:peg_cols - 1]) {
-                y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x * back_mount_span_scale;
+                y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
                 translate([cube_x + cube_depth - 5 * slot_tolerance + 0.73, y_off, cube_height - 5.5 - 10.15 * slot_tolerance])
                     rotate([0, 0, 90])
                         slotTool(cube_height);
             }
         } else if (mounting_system == "screws") {
             for (col = [0:screw_cols - 1]) {
-                y_off = (col - (screw_cols - 1) / 2) * screw_spacing_x * back_mount_span_scale;
+                y_off = (col - (screw_cols - 1) / 2) * screw_spacing_x;
                 translate([0, y_off, 0]) {
                     for (row = [0:screw_row_count - 1]) {
                         z_pos = screw_top_row_z - row * peg_spacing_effective;
@@ -1664,7 +1662,7 @@ module rectangular_bin() {
 
         if (front_wall_type == "rails_lite_multibin") {
             for (col = [0:front_rail_cols - 1]) {
-                y_off = (col - (front_rail_cols - 1) / 2) * front_rail_spacing_x * front_mount_span_scale;
+                y_off = (col - (front_rail_cols - 1) / 2) * front_rail_spacing_x;
                 translate([outer_front_x, y_off, rail_mount_z])
                     rotate([90, 0, 90])
                         lite_multipoint_rail_negative(1);
@@ -1673,7 +1671,7 @@ module rectangular_bin() {
 
         if (left_wall_type == "rails_lite_multibin") {
             for (col = [0:side_rail_cols - 1]) {
-                x_off = side_rail_mid_x + (col - (side_rail_cols - 1) / 2) * side_rail_spacing_x * side_mount_span_scale;
+                x_off = side_rail_mid_x + (col - (side_rail_cols - 1) / 2) * side_rail_spacing_x;
                 translate([x_off, -outer_width / 2, rail_mount_z])
                     rotate([90, 0, 180])
                         lite_multipoint_rail_negative(1);
@@ -1682,7 +1680,7 @@ module rectangular_bin() {
 
         if (right_wall_type == "rails_lite_multibin") {
             for (col = [0:side_rail_cols - 1]) {
-                x_off = side_rail_mid_x + (col - (side_rail_cols - 1) / 2) * side_rail_spacing_x * side_mount_span_scale;
+                x_off = side_rail_mid_x + (col - (side_rail_cols - 1) / 2) * side_rail_spacing_x;
                 translate([x_off, outer_width / 2, rail_mount_z])
                     rotate([90, 0, 0])
                         lite_multipoint_rail_negative(1);
@@ -1691,7 +1689,7 @@ module rectangular_bin() {
 
         if (front_wall_type == "multiconnect") {
             for (col = [0:front_peg_cols - 1]) {
-                y_off = (col - (front_peg_cols - 1) / 2) * front_peg_spacing_x * front_mount_span_scale;
+                y_off = (col - (front_peg_cols - 1) / 2) * front_peg_spacing_x;
                 translate([outer_front_x + 5 * slot_tolerance - 0.73, y_off, cube_height - 5.5 - 10.15 * slot_tolerance])
                     rotate([0, 0, -90])
                         slotTool(cube_height);
@@ -1700,7 +1698,7 @@ module rectangular_bin() {
 
         if (left_wall_type == "multiconnect") {
             for (col = [0:side_peg_cols - 1]) {
-                x_off = side_rail_mid_x + (col - (side_peg_cols - 1) / 2) * side_peg_spacing_x * side_mount_span_scale;
+                x_off = side_rail_mid_x + (col - (side_peg_cols - 1) / 2) * side_peg_spacing_x;
                 translate([x_off, -outer_width / 2 + 5 * slot_tolerance - 0.73, cube_height - 5.5 - 10.15 * slot_tolerance])
                     rotate([0, 0, 0])
                         slotTool(cube_height);
@@ -1709,7 +1707,7 @@ module rectangular_bin() {
 
         if (right_wall_type == "multiconnect") {
             for (col = [0:side_peg_cols - 1]) {
-                x_off = side_rail_mid_x + (col - (side_peg_cols - 1) / 2) * side_peg_spacing_x * side_mount_span_scale;
+                x_off = side_rail_mid_x + (col - (side_peg_cols - 1) / 2) * side_peg_spacing_x;
                 translate([x_off, outer_width / 2 - 5 * slot_tolerance + 0.73, cube_height - 5.5 - 10.15 * slot_tolerance])
                     rotate([0, 0, 180])
                         slotTool(cube_height);
@@ -1718,7 +1716,7 @@ module rectangular_bin() {
 
         if (front_wall_type == "screws") {
             for (col = [0:front_screw_cols - 1]) {
-                y_off = (col - (front_screw_cols - 1) / 2) * front_screw_spacing_x * front_mount_span_scale;
+                y_off = (col - (front_screw_cols - 1) / 2) * front_screw_spacing_x;
                 for (row = [0:wall_screw_row_count - 1]) {
                     z_pos = wall_screw_top_row_z - row * peg_spacing_effective;
                     // Through-hole from front outer wall face inward.
@@ -1735,7 +1733,7 @@ module rectangular_bin() {
 
         if (left_wall_type == "screws") {
             for (col = [0:side_screw_cols - 1]) {
-                x_off = side_rail_mid_x + (col - (side_screw_cols - 1) / 2) * side_screw_spacing_x * side_mount_span_scale;
+                x_off = side_rail_mid_x + (col - (side_screw_cols - 1) / 2) * side_screw_spacing_x;
                 for (row = [0:wall_screw_row_count - 1]) {
                     z_pos = wall_screw_top_row_z - row * peg_spacing_effective;
                     // Through-hole from left outer wall face inward.
@@ -1752,7 +1750,7 @@ module rectangular_bin() {
 
         if (right_wall_type == "screws") {
             for (col = [0:side_screw_cols - 1]) {
-                x_off = side_rail_mid_x + (col - (side_screw_cols - 1) / 2) * side_screw_spacing_x * side_mount_span_scale;
+                x_off = side_rail_mid_x + (col - (side_screw_cols - 1) / 2) * side_screw_spacing_x;
                 for (row = [0:wall_screw_row_count - 1]) {
                     z_pos = wall_screw_top_row_z - row * peg_spacing_effective;
                     // Through-hole from right outer wall face inward.
@@ -2238,7 +2236,7 @@ if (mounting_system == "pegs_round") {
     // top peg Z = cube_height - peg_d_base/2 - peg_offset
     // bottom peg Z = top peg Z - peg_spacing
     for (col = [0:peg_cols - 1]) {
-        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x * back_mount_span_scale;
+        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
         difference() {
             translate([cube_x + cube_depth, y_off, cube_height - peg_d_base / 2 - peg_offset - peg_spacing_effective])
                 rotate([0, 90, 0])
@@ -2248,7 +2246,7 @@ if (mounting_system == "pegs_round") {
     }
     // top J-hook peg row
     for (col = [0:peg_cols - 1]) {
-        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x * back_mount_span_scale;
+        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
         difference() {
             translate([cube_x + cube_depth, y_off, cube_height - peg_d_base / 2 - peg_offset])
                 j_hook();
@@ -2259,7 +2257,7 @@ if (mounting_system == "pegs_round") {
     // one multiboard peg per column; anchored to the top of the cube
     // peg object bounding box Z [0.000, 34.950], so Z offset = cube_height - 34.950
     for (col = [0:peg_cols - 1]) {
-        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x * back_mount_span_scale;
+        y_off = (col - (peg_cols - 1) / 2) * peg_spacing_x;
         difference() {
             if (multiboard_simplicity)
                 translate([cube_x + cube_depth, y_off, cube_height - 36.8])
@@ -2273,7 +2271,7 @@ if (mounting_system == "pegs_round") {
 } else if (mounting_system == "push_fit_multiboard") {
     // push-fit pieces tiled on the cube wall using their 13.5 mm footprint
     for (col = [0:push_fit_cols - 1]) {
-        y_off = (col - (push_fit_cols - 1) / 2) * push_fit_spacing_x * back_mount_span_scale;
+        y_off = (col - (push_fit_cols - 1) / 2) * push_fit_spacing_x;
         for (row = [0:push_fit_rows - 1]) {
             z_off = push_fit_row_start_z + row * push_fit_spacing_z;
             difference() {
@@ -2288,7 +2286,7 @@ if (mounting_system == "pegs_round") {
 } else if (mounting_system == "snaps_multiboard") {
     // multiboard snaps tiled on the cube wall
     for (col = [0:multiboard_snap_cols - 1]) {
-        y_off = (col - (multiboard_snap_cols - 1) / 2) * multiboard_snap_spacing_x * back_mount_span_scale;
+        y_off = (col - (multiboard_snap_cols - 1) / 2) * multiboard_snap_spacing_x;
         for (row = [0:multiboard_snap_rows - 1]) {
             z_off = multiboard_snap_row_start_z + row * multiboard_snap_spacing_z;
             // Conditional snap type: use multiboard_snap_type only for top row if not normal, otherwise normal
@@ -2313,7 +2311,7 @@ if (mounting_system == "pegs_round") {
 } else if (mounting_system == "hooks_skadis") {
     // SKADIS hooks on peg_spacing grid, anchored from the cube top.
     for (col = [0:skadis_cols - 1]) {
-        y_off = (col - (skadis_cols - 1) / 2) * skadis_spacing_x * back_mount_span_scale;
+        y_off = (col - (skadis_cols - 1) / 2) * skadis_spacing_x;
         for (row = [0:skadis_rows - 1]) {
             z_off = skadis_top_row_start_z - row * skadis_spacing_z;
             difference() {
@@ -2327,7 +2325,7 @@ if (mounting_system == "pegs_round") {
 } else if (mounting_system == "opengrid_snap") {
     // openGrid bare snaps tiled on the cube wall
     for (col = [0:opengrid_snap_cols - 1]) {
-        y_off = (col - (opengrid_snap_cols - 1) / 2) * opengrid_snap_spacing_x * back_mount_span_scale;
+        y_off = (col - (opengrid_snap_cols - 1) / 2) * opengrid_snap_spacing_x;
         for (row = [0:opengrid_snap_rows - 1]) {
             z_off = opengrid_snap_row_start_z + row * opengrid_snap_spacing_z;
             // Conditional snap body type: Directional only for top row if requested, Symmetric for all others
