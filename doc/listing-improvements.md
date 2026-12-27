@@ -107,7 +107,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### bin: `snaps` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/snaps/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (3876306): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/snaps/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (3876306): live and verified 27 Dec.
 
 **Title:** MultiBoard Simplicity Bins – Parametric, Snap-On
 
@@ -127,7 +127,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### bin: `pegclicks` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/pegclicks/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (3876318): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/pegclicks/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (3876318): live and verified 27 Dec.
 
 **Title:** MultiBoard Simplicity Bins – Parametric, PegClick
 
@@ -147,7 +147,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### bin: `opengrid` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/opengrid/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (3889985): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/opengrid/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (3889985): live and verified 27 Dec.
 
 **Title:** openGrid Bins – Parametric, Custom Size, Snap-On
 
@@ -227,7 +227,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### bin: `multiconnect` (draft)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/multiconnect/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (draft 11379140): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/multiconnect/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (draft 11379140): draft saved and reloaded 27 Dec, not published.
 
 **Title:** Multiconnect Bins – Parametric, Custom Size
 
@@ -247,7 +247,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### bin: `screws` (draft)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/screws/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (draft 11379218): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/screws/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. They replace 4 plain renders: hero, back angle, back and tall front. Status (draft 11379218): draft saved and reloaded 27 Dec, not published.
 
 **Title:** Wall-Mounted Bins – Parametric, Screw Mount
 
@@ -329,7 +329,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `snaps` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/snaps/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3851979): published 27 Dec 19:36 (upload 11459869), in review.
+**Images (renders):** the 5 `render-*` files in `export/listings/snaps/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3851979): verified live 27 Dec 19:46.
 
 **Title:** Round MultiBoard Simplicity Bins – Snap-On
 
@@ -347,7 +347,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `pegclicks` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/pegclicks/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3852154): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/pegclicks/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3852154): live and verified 27 Dec.
 
 **Title:** Round MultiBoard Simplicity Bins – PegClick
 
@@ -365,7 +365,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `opengrid` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/opengrid/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3890012): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/opengrid/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3890012): live and verified 27 Dec.
 
 **Title:** Round openGrid Bins & Trays – Parametric, Snap-On
 
@@ -401,7 +401,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `pegboard` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/pegboard/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865039): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/pegboard/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865039): edit draft 11460693 opened, nothing uploaded yet.
 
 **Title:** Round Pegboard Bins – Parametric, Round Pegs
 
@@ -419,7 +419,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `multibin` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/multibin/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3864989): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/multibin/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3864989): live and verified 27 Dec.
 
 **Title:** Round MultiBoard Bins – Multibin Lite Rails
 
@@ -437,7 +437,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `multiconnect` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/multiconnect/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865349): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/multiconnect/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865349): live and verified 27 Dec.
 
 **Title:** Round Multiconnect Bins – Parametric
 
@@ -455,7 +455,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `screws` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/screws/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865354): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/screws/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865354): live and verified 27 Dec.
 
 **Title:** Round Wall-Mounted Bins – Parametric, Screw Mount
 
@@ -473,7 +473,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `snaps-original` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/snaps-original/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865510): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/snaps-original/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3865510): edit draft 11460699 opened, nothing uploaded yet.
 
 **Title:** Round MultiBoard Bins (Original) – Snap-On
 
@@ -491,7 +491,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `pegs-original` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/pegs-original/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3874830): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/pegs-original/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3874830): edit draft 11460710 opened, nothing uploaded yet.
 
 **Title:** Round MultiBoard Bins (Original) – Pegs
 
@@ -509,7 +509,7 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 ### round: `pushfit` (live)
 
-**Images (renders):** the 5 `render-*` files in `export/listings/pushfit/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3874827): not uploaded yet.
+**Images (renders):** the 5 `render-*` files in `export/listings/pushfit/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The group image goes right behind the real photos and is also the cover. Nothing removed. Status (3874827): edit draft 11460718 opened, nothing uploaded yet.
 
 **Title:** Round MultiBoard Bins (Original) – Push-Fit
 

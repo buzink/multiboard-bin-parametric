@@ -8,25 +8,25 @@ Before = title, print profiles, gallery images and photos on the public page bef
 
 | Shape | Key | Listing | Title before | Profiles | Gallery | Photos | Step |
 |---|---|---|---|---|---|---|---|
-| round | snaps | 3851979 | Round bins for new MultiBoard Simplicity (snaps) | 16 | 12 | 3 | published 27 Dec 19:36 (upload 11459869), in review |
-| rect | snaps | 3876306 | Bins for new MultiBoard Simplicity (snaps) | 16 | 16 | 3 | - |
-| round | pegclicks | 3852154 | Round bins, new MultiBoard Simplicity (PegClicks) | 16 | 12 | 3 | - |
-| rect | pegclicks | 3876318 | Bins for new MultiBoard Simplicity (PegClicks) | 16 | 16 | 3 | - |
-| round | opengrid | 3890012 | Round trays and bins for openGrid (snaps) | 16 | 12 | 3 | - |
-| rect | opengrid | 3889985 | Bins for openGrid (snaps) | 16 | 16 | 3 | - |
-| round | pegboard | 3865039 | Round bins for regular pegboards (round pegs) | 16 | 12 | 3 | - |
+| round | snaps | 3851979 | Round bins for new MultiBoard Simplicity (snaps) | 16 | 12 | 3 | verified live 27 Dec 19:46 |
+| rect | snaps | 3876306 | Bins for new MultiBoard Simplicity (snaps) | 16 | 16 | 3 | live and verified 27 Dec |
+| round | pegclicks | 3852154 | Round bins, new MultiBoard Simplicity (PegClicks) | 16 | 12 | 3 | live and verified 27 Dec |
+| rect | pegclicks | 3876318 | Bins for new MultiBoard Simplicity (PegClicks) | 16 | 16 | 3 | live and verified 27 Dec |
+| round | opengrid | 3890012 | Round trays and bins for openGrid (snaps) | 16 | 12 | 3 | live and verified 27 Dec |
+| rect | opengrid | 3889985 | Bins for openGrid (snaps) | 16 | 16 | 3 | live and verified 27 Dec |
+| round | pegboard | 3865039 | Round bins for regular pegboards (round pegs) | 16 | 12 | 3 | edit draft 11460693 opened, nothing uploaded yet |
 | rect | pegboard | draft 11355334 | Bins for regular pegboards (round pegs) | draft | draft | 3 | - |
-| round | multibin | 3864989 | Round bins for MultiBoard (Multibin Lite rails) | 16 | 12 | 3 | - |
+| round | multibin | 3864989 | Round bins for MultiBoard (Multibin Lite rails) | 16 | 12 | 3 | live and verified 27 Dec |
 | rect | multibin | draft 11355410 | Bins for MultiBoard (Multibin Lite rails) | draft | draft | 3 | - |
-| round | multiconnect | 3865349 | Round bins for Multiconnect (slots) | 16 | 12 | 3 | - |
-| rect | multiconnect | draft 11379140 | Bins for Multiconnect (slots) | draft | draft | 3 | - |
-| round | screws | 3865354 | Round bins for screw mounting | 16 | 12 | 3 | - |
-| rect | screws | draft 11379218 | Bins for screw mounting | draft | draft | 3 | - |
-| round | snaps-original | 3865510 | Round bins for original MultiBoard (snaps) | 16 | 12 | 3 | - |
+| round | multiconnect | 3865349 | Round bins for Multiconnect (slots) | 16 | 12 | 3 | live and verified 27 Dec |
+| rect | multiconnect | draft 11379140 | Bins for Multiconnect (slots) | draft | draft | 3 | draft saved and reloaded 27 Dec, not published |
+| round | screws | 3865354 | Round bins for screw mounting | 16 | 12 | 3 | live and verified 27 Dec |
+| rect | screws | draft 11379218 | Bins for screw mounting | draft | draft | 3 | draft saved and reloaded 27 Dec, not published |
+| round | snaps-original | 3865510 | Round bins for original MultiBoard (snaps) | 16 | 12 | 3 | edit draft 11460699 opened, nothing uploaded yet |
 | rect | snaps-original | draft 11417966 | Bins for original MultiBoard (snaps) | draft | draft | 3 | - |
-| round | pegs-original | 3874830 | Round bins for original MultiBoard (pegs) | 16 | 12 | 3 | - |
+| round | pegs-original | 3874830 | Round bins for original MultiBoard (pegs) | 16 | 12 | 3 | edit draft 11460710 opened, nothing uploaded yet |
 | rect | pegs-original | draft 11418041 | Bins for original MultiBoard (pegs) | draft | draft | 3 | - |
-| round | pushfit | 3874827 | Round bins for original MultiBoard (push-fit) | 16 | 12 | 3 | - |
+| round | pushfit | 3874827 | Round bins for original MultiBoard (push-fit) | 16 | 12 | 3 | edit draft 11460718 opened, nothing uploaded yet |
 | rect | pushfit | draft 11444480 | Bins for original MultiBoard (push-fit) | draft | draft | 3 | - |
 | round | all sizes | 2726352 (draft 11302826) | Round trays and bins for MultiBoard (all sizes) | 20 | 17 | 3 | - |
 
