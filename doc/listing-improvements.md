@@ -163,6 +163,8 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 
 **Title:** IKEA SKÅDIS Bins – Parametric, Custom Size
 
+**Images:** the 5 files in `export/listings/skadis/renders/`. 3D renders: add them as *Model images*, never as *Real photos*. The cover stays a real photo, because MakerWorld asks for one. Status 2026-12-27: not live yet. The listing has 15 of 16 images, so 4 old ones must go first; edit draft 11454447 is open.
+
 **Tags:** `skadis`, `ikea skadis`, `skadis bin`, `skadis accessories`, `pegboard`, `parametric`, `customizable`, `tool storage`, `parts bin`, `organizer`
 
 ```html
@@ -356,6 +358,8 @@ Apply these texts and profiles before publishing. Suggested order: `snaps-origin
 ### round: `skadis` (live)
 
 **Title:** Round IKEA SKÅDIS Bins & Trays – Parametric
+
+**Images:** the 5 files in `export/listings/skadis/renders/` of the round repo. 3D renders: add them as *Model images*, never as *Real photos*. The cover stays a real photo, because MakerWorld asks for one. Status 2026-12-27: added to model 3890005 as model images (16/16), group image first, submitted for review.
 
 **Tags:** `skadis`, `ikea skadis`, `skadis bin`, `skadis accessories`, `pegboard`, `round bin`, `parametric`, `customizable`, `tool storage`, `organizer`
 
