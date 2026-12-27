@@ -8,7 +8,7 @@ Before = title, print profiles, gallery images and photos on the public page bef
 
 | Shape | Key | Listing | Title before | Profiles | Gallery | Photos | Step |
 |---|---|---|---|---|---|---|---|
-| round | snaps | 3851979 | Round bins for new MultiBoard Simplicity (snaps) | 16 | 12 | 3 | - |
+| round | snaps | 3851979 | Round bins for new MultiBoard Simplicity (snaps) | 16 | 12 | 3 | published 27 Dec 19:36 (upload 11459869), in review |
 | rect | snaps | 3876306 | Bins for new MultiBoard Simplicity (snaps) | 16 | 16 | 3 | - |
 | round | pegclicks | 3852154 | Round bins, new MultiBoard Simplicity (PegClicks) | 16 | 12 | 3 | - |
 | rect | pegclicks | 3876318 | Bins for new MultiBoard Simplicity (PegClicks) | 16 | 16 | 3 | - |
@@ -32,14 +32,10 @@ Before = title, print profiles, gallery images and photos on the public page bef
 
 The draft of 2726352 (20 Dec) has the same title, category, description, images and 20 print profiles as the public page, so publishing it changes nothing but the images. Its gallery is full (16 of 16) and holds no bare renders, so only the cover can change.
 
-## State on 27 Dec 2026, 17:55
+## Notes for the upload
 
-- Nothing changed on MakerWorld yet: no upload, save or publish.
-- Hang check and overlap check pass for all covers and all `bin_4` scenes. `round_4` and `round_5` have no overlap run yet (only the previews of some were viewed).
-- Of the SKÅDIS scenes, `bin_4_grid_fit`, `round_3_mounting`, `round_4_notch` and `round_5_side` were checked. `bin_4_grid_fit` gave 13 false BOARD reports; `overlap.py` was fixed after that and must be run again.
-- Final renders (prefix `f_`) run in three background series; finished files are in `export/listings/<key>/renders-raw/`. Check which `f_*.png` exist and render only what is missing.
-- Render again: `multibin/bin_4` (its series started before the row alignment was fixed).
-- Viewed and finished with `finish.py`: snaps `bin_2`, `bin_3`, `bin_5`, `round_1`, `round_2`, `round_3`; pegclicks `bin_2`, `bin_3`, `bin_5`, `round_2`.
-- Next: finish and view the rest, update `listing-improvements.md`, then upload round `snaps` (3851979) completely and verify it live before the others.
-- Live round listings hold 11 images, so 5 fit without removals. Live rect listings: remove hero, back_angle, back and tall_front first (local copies exist in `images/`).
+- All overlap and hang checks pass, also for the SKÅDIS scenes that were rerun (`bin_4_grid_fit`, `round_3_mounting`, `round_4_notch`, `round_5_side`).
+- Live round listings hold 11 images, so 5 fit without removals. Rect listings: remove hero, back_angle, back and tall_front first (local copies exist in `images/`).
+- Edit: model page > menu > Bewerken > Bewerken opens `creator-center/upload/<id>/files`; go to `/info` for the images.
+- The thumbnails use HTML5 drag and drop; a mouse drag does not move them, `dragstart`, `dragover` and `drop` events do. Several files uploaded at once arrive in random order.
 - Cover for 2726352: `snaps-original/round_6`.
