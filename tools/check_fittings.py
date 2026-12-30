@@ -39,7 +39,7 @@ community specification and not with the modules of bin.scad:
 - in an empty bin the tray rests on the rim: free at its seat height, colliding 0.2 mm lower;
 - Gridfinity bins fit on the grid of the tray;
 - every mounting system renders without warnings with the grid floor and the tray;
-- the grid and the tray have no layers thinner than 0.01 mm: such slivers made the older OpenSCAD of
+- the grid, the tray and the openGrid snap have no layers thinner than 0.01 mm: such slivers made the older OpenSCAD of
   the web customizer close grid pockets with stray faces (not visible with a desktop OpenSCAD).
 
 Part 6 exports 3MF files and checks that they hold one color: with a second color a slicer
@@ -372,9 +372,9 @@ def render_gridfinity(out_dir, system, width):
     return problems or ([] if result.returncode == 0 else [f"openscad exited with {result.returncode}"])
 
 
-def check_slivers(out_dir, module):
-    source = Path(out_dir) / f"slivers-{module}.scad"
-    source.write_text(f"include <{SCAD}>\n!{module}();\n")
+def check_slivers(out_dir, call):
+    source = Path(out_dir) / f"slivers-{re.sub(r'[^a-zA-Z0-9]+', '-', call)}.scad"
+    source.write_text(f"include <{SCAD}>\n!{call};\n")
     out = source.with_suffix(".stl")
     result = openscad(["-o", str(out), "--export-format", "asciistl", *GF_SETTINGS,
                        "-D", "gridfinity_width_units=2.5", str(source)])
@@ -549,13 +549,14 @@ def main():
                     failed += 1
                     print("FAIL gridfinity render", *case, "-", "; ".join(problems[:3]))
             print(f"Gridfinity render: {sum(1 for p in gf_results if not p)}/{len(gf_renders)} cases clean")
-            sliver_modules = ["gridfinity_floor_ribs", "gridfinity_tray"]
+            sliver_modules = ["gridfinity_floor_ribs()", "gridfinity_tray()"] + [
+                f'opengrid_bare_snap("Symmetric", {thickness})' for thickness in (6.8, 4, 3.4)]
             sliver_results = [check_slivers(tmp, m) for m in sliver_modules]
             for module, problems in zip(sliver_modules, sliver_results):
                 if problems:
                     failed += 1
                     print("FAIL slivers", module, "-", "; ".join(problems[:3]))
-            print(f"Gridfinity slivers: {sum(1 for p in sliver_results if not p)}/{len(sliver_modules)} parts clean")
+            print(f"Slivers: {sum(1 for p in sliver_results if not p)}/{len(sliver_modules)} parts clean")
             with ThreadPoolExecutor(jobs) as pool:
                 color_results = list(pool.map(lambda n: check_color(tmp, n), range(len(COLOR_CASES))))
             for case, problems in zip(COLOR_CASES, color_results):

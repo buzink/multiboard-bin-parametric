@@ -223,7 +223,6 @@ peg_spacing_default_screws = 25;
 // Dimensions of the official openGrid snap; the opening in the board is 25 mm
 og_snap_width = 24.8;
 og_snap_core_corner = 4.81837;    // chamfer at the corners of the part that goes through the board
-og_snap_flange_corner = 3.262743; // chamfer at the corners on the wall side
 og_snap_small_tab_radius = 7;     // rounding of the ends of the snap tabs
 og_snap_large_tab_radius = 1.4;   // the same for the large tab of a Directional snap
 skadis_hook_width = 4.8;
@@ -6405,38 +6404,34 @@ module opengrid_bare_snap(snap_body, thickness) {
     // The bottom side of a Directional snap leans back, so the snap can tilt into the board.
     lean = !directional ? 0 : lite ? 0.2 : 0.8;
     lean_z = lite ? 0.6 : 3.4;
+    core = og_octagon(og_snap_core_corner);
+    flange = og_octagon(og_snap_core_corner - 1.1 * sqrt(2));
+    // Corners of the core moved out 0.6 mm and rounded with a radius of 1.5 mm.
+    hook = [for (sx = [-1, 1], sy = [-1, 1], swap = [0, 1], a = [0:9:45])
+        let (corner = og_snap_core_corner - 0.6 * sqrt(2), t = 1.5 * tan(22.5),
+             p = [half - corner - t + 1.5 * sin(a), half - 1.5 + 1.5 * cos(a)])
+        swap ? [sx * p[1], sy * p[0]] : [sx * p[0], sy * p[1]]];
+    slot = [for (sx = [-1, 1], a = [-90:15:90]) [sx * (5.9 + 0.3 * cos(a)), 0.3 * sin(a) - 1]];
     difference() {
         union() {
             intersection() {
-                linear_extrude(thickness) og_octagon(og_snap_core_corner);
+                linear_extrude(thickness) polygon(core);
                 if (lean > 0) union() {
-                    hull() {
-                        translate([0, lean, 0]) linear_extrude(0.0001) og_octagon(og_snap_core_corner);
-                        translate([0, 0, lean_z]) linear_extrude(0.0001) og_octagon(og_snap_core_corner);
-                    }
-                    translate([0, 0, lean_z]) linear_extrude(thickness) og_octagon(og_snap_core_corner);
+                    og_hull([[[for (p = core) p + [0, lean]], 0], [core, lean_z]]);
+                    translate([0, 0, lean_z]) linear_extrude(thickness) polygon(core);
                 }
             }
             // Wide corners: a 45 degree flange that rests in the chamfer of the board.
-            intersection() {
-                linear_extrude(thickness) og_octagon(og_snap_flange_corner);
-                hull() {
-                    translate([0, 0, thickness - 1.5]) linear_extrude(0.0001) og_octagon(og_snap_core_corner);
-                    translate([0, 0, thickness - 0.4]) linear_extrude(0.4) og_octagon(og_snap_core_corner - 1.1 * sqrt(2));
-                }
-            }
+            og_hull([[core, thickness - 1.5], [flange, thickness - 0.4], [flange, thickness]]);
             // The upper corners of a full Directional snap also hook behind the board.
             if (directional && !lite) intersection() {
                 translate([-half, 0, 0]) cube([2 * half, half, 1.5]);
-                hull() {
-                    linear_extrude(0.9) offset(r = 1.5, $fn = 64) offset(delta = -1.5) og_octagon(og_snap_core_corner - 0.6 * sqrt(2));
-                    translate([0, 0, 1.4999]) linear_extrude(0.0001) og_octagon(og_snap_core_corner);
-                }
+                og_hull([[hook, 0], [hook, 0.9], [core, 1.5]]);
             }
             for (side = [0:3]) rotate(side * 90) translate([0, half, lock_z])
                 if (directional && side == 0)
                     og_tab(half - og_snap_core_corner, 0.8, 0.8, og_snap_large_tab_radius, lite
-                        ? concat([for (a = [0:9:53]) [sin(a), 1 - cos(a)]], [[0.8, 0.4], [0.8, 2 - 2 * ramp], [0, 2]])
+                        ? concat([for (a = [0:17.71:53.13]) [sin(a), 1 - cos(a)]], [[0.8, 0.4], [0.8, 2 - 2 * ramp], [0, 2]])
                         : [[0, -2], [0.8, 2 * ramp - 2], [0.8, 2 - 2 * ramp], [0, 2]]);
                 else {
                     low = !lite ? 0 : directional && side == 2 ? 0.636 : 0.2;
@@ -6446,38 +6441,36 @@ module opengrid_bare_snap(snap_body, thickness) {
         for (side = [(directional ? 1 : 0):3]) rotate(side * 90) translate([0, half, 0]) {
             // Slot behind the spring, and the gap that frees the spring from the wall side.
             if (directional && side == 2) {
-                hull() {
-                    translate([0, -1 - lean, -0.001]) linear_extrude(0.001) og_slot();
-                    translate([0, -1, lean_z]) linear_extrude(0.001) og_slot();
-                }
-                translate([0, -1, lean_z]) linear_extrude(slot_top - lean_z) og_slot();
+                og_hull([[[for (p = slot) p - [0, lean * (1 + 1 / lean_z)]], -1], [slot, lean_z]]);
+                og_hull([[slot, lean_z], [slot, slot_top]]);
             } else
-                translate([0, -1, -0.001]) linear_extrude(slot_top + 0.001) og_slot();
+                og_hull([[slot, -1], [slot, slot_top]]);
             translate([-6, -0.7, thickness - 1.2]) cube([12, 1.4, 0.4]);
         }
         // Mark that points to the top.
-        if (directional) hull() {
-            translate([0, 0, -0.001]) linear_extrude(0.001) polygon([[-1.632, 8.55], [1.632, 8.55], [0, 11.377]]);
-            translate([0, 0, 0.199]) linear_extrude(0.001) polygon([[-1.286, 8.75], [1.286, 8.75], [0, 10.977]]);
-        }
+        if (directional) og_hull([[[[-2.13, 8.35], [2.13, 8.35], [0, 11.777]], -0.2],
+                                  [[[-1.286, 8.75], [1.286, 8.75], [0, 10.977]], 0.2]]);
     }
 }
 
-// Square of the snap width with chamfered corners.
-module og_octagon(corner) {
-    h = og_snap_width / 2;
-    polygon([[h, h - corner], [h - corner, h], [corner - h, h], [-h, h - corner],
-             [-h, corner - h], [corner - h, -h], [h - corner, -h], [h, corner - h]]);
-}
+// Points of a square of the snap width with chamfered corners.
+function og_octagon(corner) = let (h = og_snap_width / 2) [
+    [h, h - corner], [h - corner, h], [corner - h, h], [-h, h - corner],
+    [-h, corner - h], [corner - h, -h], [h - corner, -h], [h, corner - h]];
 
-module og_slot() hull() for (x = [-5.9, 5.9]) translate([x, 0]) circle(r = 0.3, $fn = 24);
+// Hull around flat outlines, each [points, z]. Without thin helper layers: those give stray faces in
+// the older OpenSCAD of the MakerWorld customizer.
+module og_hull(outlines) {
+    points = [for (o = outlines, p = o[0]) [p[0], p[1], o[1]]];
+    hull() polyhedron(points = points, faces = [[for (i = [0:len(points) - 1]) i]]);
+}
 
 // Snap tab on a side at y = 0: `profile` is [depth, z]; seen from the front the tab is a trapezoid that
 // narrows by `taper` per side over `depth`, with corners rounded by `radius`.
 module og_tab(half_width, taper, depth, radius, profile) {
     angle = atan(depth / taper);
     start = half_width - taper - radius * tan(angle / 2);
-    arc = [for (n = [0:12]) let (a = angle * n / 12) [start + radius * sin(a), depth - radius * (1 - cos(a))]];
+    arc = [for (n = [0:4]) let (a = angle * n / 4) [start + radius * sin(a), depth - radius * (1 - cos(a))]];
     side = concat(arc, [[half_width, 0], [half_width, -0.05]]);
     intersection() {
         rotate([90, 0, 90]) linear_extrude(2 * half_width, center = true)
