@@ -99,8 +99,13 @@ def width_counts(pitch: float) -> tuple[list[int], list[int]]:
     return list(range(1, small_max + 1)), list(range(small_max + 1, medium_max + 1))
 
 
-def inner_width_for(n: int, pitch: float) -> float:
-    return n * pitch - 2 * SIDE_WALL_THICKNESS
+# Smallest outer width that leaves fitting_edge_clearance (3 mm) on both sides of one fitting. A bin of
+# one openGrid cell (28 mm) is too narrow for the 24.8 mm snap and would come out without a snap.
+MIN_OUTER_WIDTH = {"opengrid_snap": 31.0}
+
+
+def inner_width_for(n: int, pitch: float, method: str) -> float:
+    return max(n * pitch, MIN_OUTER_WIDTH.get(method, 0)) - 2 * SIDE_WALL_THICKNESS
 
 
 @dataclass
@@ -916,7 +921,7 @@ def _generate_batch_jobs(
                             multiboard_generation=generation or "simplicity",
                             inner_depth=float(depth),
                             inner_height=float(height),
-                            inner_widths=[inner_width_for(n, cfg["pitch"]) for n in ns],
+                            inner_widths=[inner_width_for(n, cfg["pitch"], cfg["method"]) for n in ns],
                             pitch=cfg["pitch"],
                             project_template_alias=alias,
                         )
@@ -940,7 +945,7 @@ def _generate_starter_jobs(key: str) -> list[Job]:
             output=folder / f"{idx}-bin-{cfg['tag']}-{name.lower()}.3mf", inner_depth=float(depth),
             inner_height=float(height), inner_widths=[float(width)], size_name=name, **common,
         ))
-    widths = [inner_width_for(n, pitch) for n in width_counts(pitch)[0]]
+    widths = [inner_width_for(n, pitch, cfg["method"]) for n in width_counts(pitch)[0]]
     for idx, (depth, height) in enumerate(((80, 70), (40, 40)), start=len(jobs) + 1):
         jobs.append(Job(
             output=folder / f"{idx}-bin-{cfg['tag']}-all-widths-d{depth}-h{height}.3mf", inner_depth=float(depth),

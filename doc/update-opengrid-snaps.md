@@ -1,0 +1,34 @@
+# Update of the openGrid listings: snaps that fit
+
+Prepared on 2026-12-30. **Nothing is uploaded yet.** Upload after the test print
+(`tmp/opengrid-snap-fit-test/opengrid-snap-fit-test-3x3.3mf` in the round tray repo) clicks and
+sits flush, and after the user's yes. Published listings are updated through an edit draft: see
+"Replace" in `doc/plan-listings.md` of the round tray repo.
+
+Reason: a user reported on listing 3890012 (2026-12-29) that the snaps are too big. They were
+mounted back to front, too wide, and too high for Lite boards. They now follow the bare snaps of
+David D.
+
+`export/` is not in git; the published files are kept in `tmp/opengrid-before-snap-fix/` of each repo.
+
+| Listing | SCAD | Print profiles | Images that show the snap | Description |
+|---|---|---|---|---|
+| 3890012, round trays | round tray repo: `export/listings/round_tray-v9-opengrid.scad` | 16: `export/3mf/round_tray-v9-opengrid_snap-*.3mf` with `__mw.jpeg` | `export/listings/opengrid/renders/render-round-2`, `-3`; `images/render-hero`, `render-back` | `doc/listing-opengrid-description.html` |
+| 3889985, bins | this repo: `export/listings/bin-opengrid.scad` | 16: `export/3mf/bin-opengrid_snap-*.3mf` with `__mw.jpeg` | `export/listings/opengrid/renders/render-bin-2`, `-3`; the back views in `images/` | `doc/listing-opengrid-description.html` |
+| Gridfinity holder (not published) | `export/listings/gridfinity/bin-gridfinity.scad` | 2: `2-holder-opengrid-2x1x6.3mf`, `5-holders-opengrid-all-sizes.3mf` | `renders/render-holder-4` | `export/listings/gridfinity/listing-gridfinity-description.html` |
+
+## Changes a buyer sees
+
+- The smallest bin is 31 mm wide instead of 28 mm (inner width 25 instead of 22), so the 24.8 mm snap keeps
+  3 mm on both sides. **The names of the 8 small bin profiles change to "widths 25-162 mm".**
+- The round trays with an inner diameter of 101 and 111 mm have one snap per row instead of two, also because of
+  the 3 mm rule.
+- The other renders show bins that hang on the board, with the snaps out of sight. They did not change.
+
+## Check when uploading
+
+- [ ] The live description of 3890012 says "tray" and has the older *Maximize mounting fittings* text; the
+      description in the repo says "bin" and *Number of fittings*. Keep the wording the user wants.
+- [ ] Every profile is sliced, also after a reload. MakerWorld has a daily slice limit of about 42.
+- [ ] The Customizer shows the snaps complete, for Symmetric and Directional, and for 6.8, 4 and 3.4 mm.
+- [ ] Reply to the comment on 3890012, after the user has approved the text.

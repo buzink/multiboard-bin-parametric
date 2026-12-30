@@ -12,6 +12,7 @@ def rr(n,key):
     s=SYS[key]; h,i=RF[n]; return model('r'+n,TRAY+f"/export/3mf/round_tray-v9-{s['rnd']}-{h}_small.3mf",i,fdm('pla_orange',ORA),key)
 # ---------- contents: f(x,y,z,o,rx,ry) with the free half sizes of the bin ----------
 def box_in(o): x,y,z=inside(o); return x,y,z,o,o['w']/2-.35,o['d']/2-.35
+def mid(o): return -.5 if len(o['cx'])%2==0 else 0   # an odd number of fittings hangs in the middle of a cell
 def rnd_in(o): x,y,z=ring_c(o); return x,y,z,o,o['w']/2-.35,o['w']/2-.35
 def ringset(mk,n,f=.8,lean=.18,h=10,ph=.3,seed=5):
     """n long things leaning outward against the wall."""
@@ -182,12 +183,12 @@ def round_6(key):
 def round_2(key):
     board2(key,z0=.75+1.0,h=56) if SYS[key]['cell'] else board2(key); table(0,0); o=rr('111',key); at(o,1.5,-26,0,0,0,203); dl(); camera((-8,-62,19),(.2,-22.5,2.4),58,2.0,(1.8,-24,3))
 def round_3(key):
-    board2(key,side=1); o=rr('111',key); rail=bool(SYS[key].get('rail')); hang2(o,-.5,10,3.4,1.9 if rail else .5); x,z=o.location.x,o.location.z-(1.6 if rail else 0); dl(); camera((x-40,-6.2,z+14.5),(x-1.0,-6.0,z+1.8),55 if rail else 59,4.5,(x-2.9,-3.0,z+2.5))
+    board2(key,side=1); o=rr('111',key); rail=bool(SYS[key].get('rail')); hang2(o,mid(o),10,3.4,1.9 if rail else .5); x,z=o.location.x,o.location.z-(1.6 if rail else 0); dl(); camera((x-40,-6.2,z+14.5),(x-1.0,-6.0,z+1.8),55 if rail else 59,4.5,(x-2.9,-3.0,z+2.5))
 def round_4(key):
     board2(key); o=rr('N',key); hang2(o,.5,11); x,z=o.location.x,o.location.z; MIXES[key][1][5](*rnd_in(o)); dl(); camera((x+8,-44,z+15.6),(x,-6,z+2.6),58,2.2,(x,-12,z+3))
 LOW=('opengrid','multibin','snaps-original')   # their lead lies below the rim, invisible from the side
 def round_5(key):
-    board2(key,side=-1); o=rr('111',key); hang2(o,-.5,13); x,z=o.location.x,o.location.z; (T_drops if key in LOW else MIXES[key][1][3])(*rnd_in(o)); dl(1); camera((x+48,-15,z+9.4),(x+1,-4.6,z+2.4),62,2.8,(x+5.4,-5,z+2.4))
+    board2(key,side=-1); o=rr('111',key); hang2(o,mid(o),13); x,z=o.location.x,o.location.z; (T_drops if key in LOW else MIXES[key][1][3])(*rnd_in(o)); dl(1); camera((x+48,-15,z+9.4),(x+1,-4.6,z+2.4),62,2.8,(x+5.4,-5,z+2.4))
 def build(name):
     """'<system>/<bin|round>_<n>'"""
     key,s=name.split('/'); reset(); globals()[s](key); return key,s

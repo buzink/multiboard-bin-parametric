@@ -72,7 +72,7 @@ def model(name,path,idx,m,key):
     q=P[F]; n=np.cross(q[:,1]-q[:,0],q[:,2]-q[:,0]); flat=(abs(q[:,:,1])<.003).all(1); area=np.linalg.norm(n[flat],axis=1).sum()/2
     assert area>3,(name,'no flat back plate where the fitting depth says it is',area)
     if s['proj']:
-        lo,hi=q[:,:,1].min(1),q[:,:,1].max(1); c=q[(lo<.15)&(hi>.15)]; g=.05 if key=='snaps-original' else .2   # section 1.5 mm behind the back plate; original snaps sit 1.7 mm apart
+        lo,hi=q[:,:,1].min(1),q[:,:,1].max(1); e=.2 if key=='opengrid' else .15; c=q[(lo<e)&(hi>e)]; g=.05 if key=='snaps-original' else .2   # section 1.5 mm behind the back plate (openGrid 2 mm: the corner flange of the snap starts at 1.5); original snaps sit 1.7 mm apart
         xs=spans([(t[:,0].min(),t[:,0].max()) for t in c],g); zs=spans([(t[:,2].min(),t[:,2].max()) for t in c],g)
     elif key=='screws':
         t=tree(o); W=abs(P[abs(P[:,1])<.002][:,0]).max()-.4; g=[(x,z) for x in np.arange(-W,W,.04) for z in np.arange(.45,o['h']-.45,.04) if not solid(t,(x,-.05,z),(0,1,0)) and t.ray_cast(Vector((x,-.05,z)),Vector((0,1,0)))[0] is None]

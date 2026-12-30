@@ -53,7 +53,7 @@ depth and height, so the 16 profiles per listing are:
 | Grid pitch | Listings | Small (n) | Medium (n) |
 |---|---|---|---|
 | 25 mm | MultiBoard, Multibin, Multiconnect, pegboard, screws | 1-6 (6 plates) | 7-9 (3 plates) |
-| 28 mm | openGrid | 1-6 (6 plates) | 7-8 (2 plates) |
+| 28 mm | openGrid | 1-6 (6 plates; n = 1 is 31 mm wide instead of 28, to keep 3 mm beside the snap) | 7-8 (2 plates) |
 | 40 mm | SKÅDIS | 1-4 (4 plates) | 5-6 (2 plates) |
 
 Files: `export/3mf/bin-<tag>-d{40,80}-h{20,40,70,100}_{small,medium}.3mf`.
