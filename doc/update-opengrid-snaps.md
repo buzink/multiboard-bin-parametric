@@ -1,7 +1,7 @@
 # Update of the openGrid listings: snaps that fit
 
 Prepared on 2026-12-30. **Nothing is uploaded yet.** Upload after the test print
-(`tmp/opengrid-snap-fit-test/opengrid-snap-fit-test-3x3.3mf` in the round tray repo) clicks and
+(`tmp/opengrid-snap-fit-test/opengrid-snap-fit-test-3x3-support.3mf` in the round tray repo) clicks and
 sits flush, and after the user's yes. Published listings are updated through an edit draft: see
 "Replace" in `doc/plan-listings.md` of the round tray repo.
 
@@ -31,6 +31,10 @@ David D.
       description in the repo says "bin" and *Number of fittings*. Keep the wording the user wants.
 - [ ] Every profile is sliced, also after a reload. MakerWorld has a daily slice limit of about 42.
 - [ ] The Customizer shows the snaps complete, for Symmetric and Directional, and for 6.8, 4 and 3.4 mm.
+- [ ] Support: the profiles have none, and Bambu Studio warns about floating regions. The lower snap tab starts in
+      the air about 7 mm above the bed, as in the published files. Compare G (support) and U (no support) of the
+      test print. If U is worse, build the openGrid profiles with support (normal, on build plate only) and change
+      "without supports" in the Gridfinity description.
 - [ ] Reply to the comment on 3890012, after the user has approved the text.
 
 # Old round listing 2726352: replace the OpenSCAD file
