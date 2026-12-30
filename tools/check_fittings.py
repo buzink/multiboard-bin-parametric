@@ -13,6 +13,7 @@ setting, width, corner type and fitting spacing, and checks these rules:
   fittings (at least 2) with no pitch wider than max_fitting_distance;
 - every fitting keeps fitting_edge_clearance free to the edge of its wall, and with rounded
   corners also to the start of the rounding;
+- the narrowest ready-made bin of every listing has a fitting;
 - a bin only gets no fitting when not even one fits with that clearance.
 
 Part 2 renders every mounting system once and fails on any OpenSCAD warning or error.
@@ -62,6 +63,8 @@ import zipfile
 from concurrent.futures import ThreadPoolExecutor
 from itertools import product
 from pathlib import Path
+
+from generate_bin_multi_plate_3mf import LISTINGS, inner_width_for
 
 REPO = Path(__file__).resolve().parent.parent
 SCAD = REPO / "bin.scad"
@@ -176,6 +179,17 @@ GF_SETTINGS = ["-D", 'size_system="gridfinity"', "-D", "lid_enabled=true", "-D",
 
 def openscad(args):
     return subprocess.run(["openscad", *args], capture_output=True, text=True)
+
+
+def smallest_bin(echo_file, out_dir, key):
+    """Fittings on the narrowest ready-made bin of a listing."""
+    cfg = LISTINGS[key]
+    out = Path(out_dir) / f"smallest-{key}.echo"
+    openscad(["-o", str(out), "-D", f'mounting_system="{cfg["method"]}"',
+              "-D", f'multiboard_generation="{cfg["generation"] or "simplicity"}"',
+              "-D", f"inner_width={inner_width_for(1, cfg['pitch'], key)}", str(echo_file)])
+    match = re.search(r"LAYOUT ([^\"]+)", out.read_text()) if out.exists() else None
+    return float(match.group(1).split()[2]) if match else 0
 
 
 def layout(echo_file, out_dir, system, mode, width, corner, spacing):
@@ -495,6 +509,12 @@ def main():
                 failed += 1
                 print("FAIL layout", *case, "-", "; ".join(errors))
         print(f"Layout: {len(cases) - failed}/{len(cases)} cases pass")
+        with ThreadPoolExecutor(jobs) as pool:
+            smallest = dict(zip(LISTINGS, pool.map(lambda k: smallest_bin(echo_file, tmp, k), LISTINGS)))
+        for key in (k for k, cols in smallest.items() if cols < 1):
+            failed += 1
+            print("FAIL smallest bin", key, "- no fitting, see MIN_OUTER_WIDTH")
+        print(f"Smallest ready-made bin: {sum(c >= 1 for c in smallest.values())}/{len(smallest)} listings have a fitting")
         if not args.no_render:
             with ThreadPoolExecutor(jobs) as pool:
                 results = list(pool.map(lambda s: render(tmp, s), SYSTEMS))

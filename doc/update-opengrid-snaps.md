@@ -32,3 +32,21 @@ David D.
 - [ ] Every profile is sliced, also after a reload. MakerWorld has a daily slice limit of about 42.
 - [ ] The Customizer shows the snaps complete, for Symmetric and Directional, and for 6.8, 4 and 3.4 mm.
 - [ ] Reply to the comment on 3890012, after the user has approved the text.
+
+# Wider smallest bins for MultiBoard snaps and Multiconnect
+
+Prepared on 2026-12-30, **not uploaded**. A bin of one grid unit (25 mm) is too narrow for these fittings with
+3 mm on both sides, and came out without a fitting when a listing was built again.
+
+| Listing | Smallest bin | Print profiles | Description |
+|---|---|---|---|
+| 3876306, Simplicity snaps | 27 mm (was 25) | `export/3mf/bin-snaps_multiboard-d*_small.3mf`; `export/listings/snaps/starter/4-*`, `5-*` | `doc/listing-snaps-description.html` |
+| draft 11417966, original snaps | 29 mm (was 25) | `export/3mf/bin-snaps_multiboard-original-d*_small.3mf` | `doc/listing-snaps-original-description.html` |
+| draft 11379140, Multiconnect | 27 mm (was 25) | `export/3mf/bin-multiconnect-d*_small.3mf` | `doc/listing-multiconnect-description.html` |
+
+The names of the small profiles change with the inner width: 21-144 mm (27 mm bins) and 23-144 mm (29 mm bin).
+The files from before are in `tmp/before-wider-smallest-bin/`.
+
+Multiconnect bins of 50 and 200 mm wide have fewer slots than in the draft, also because of the 3 mm rule.
+The published profiles of 3876306 (made on 2026-12-19, before that rule) do have a snap on the 25 mm bin, so that
+listing is not broken; this update is not urgent.
