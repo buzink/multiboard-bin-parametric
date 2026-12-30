@@ -1,7 +1,7 @@
 # Update of the openGrid listings: snaps that fit
 
 Prepared on 2026-12-30. **Nothing is uploaded yet.** Upload after the test print
-(`tmp/opengrid-snap-fit-test/opengrid-snap-fit-test-3x3-support.3mf` in the round tray repo) clicks and
+(`tmp/opengrid-snap-fit-test/2026-12-31/opengrid-test-print-2026-12-31.3mf` in the round tray repo) clicks and
 sits flush, and after the user's yes. Published listings are updated through an edit draft: see
 "Replace" in `doc/plan-listings.md` of the round tray repo.
 
