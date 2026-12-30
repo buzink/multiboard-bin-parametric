@@ -6398,9 +6398,16 @@ module multiboard_pegclick_mount() {polyhedron(
 
 module opengrid_bare_snap(snap_body, fitment, thickness) {
     body_mode = (snap_body == "Directional") ? "Directional" : "Symmetric";
-    // Base geometry is authored at 6.8 mm and scaled to requested thickness.
-    scale([1, 1, thickness / 6.8])
-        og_opengrid_snap(body_mode, fitment);
+    // Base geometry is authored at 6.8 mm. A Lite board is the front 4 mm of a standard board, so a
+    // thinner snap is the wall side of the full snap: cut off the other end, do not scale it.
+    cut = 6.8 - thickness;
+    if (cut > 0)
+        translate([0, 0, -cut]) intersection() {
+            og_opengrid_snap(body_mode, fitment, cut);
+            translate([-5, -5, cut]) cube([og_snap_width + 10, og_snap_width + 10, 6.8]);
+        }
+    else
+        og_opengrid_snap(body_mode, fitment, 0);
 }
 
 // Inlined opengrid helper module blocks from round_tray-v7.scad
@@ -6518,15 +6525,15 @@ module og_snap_tab(x_scale, y_scale, z_scale) {
 }
 
 
-module og_snap_tab_large(fitment) { og_snap_tab(x_scale = 1.0, y_scale = 1.0, z_scale = fitment); }
-
 module og_snap_tab_small(fitment) { og_snap_tab(x_scale = 0.8, y_scale = 0.5, z_scale = fitment); }
 
 
-module og_top_tab(body, fitment) {
+module og_top_tab(body, fitment, cut) {
     if (body == "Directional") {
-        translate([(og_snap_width + 14) / 2, og_snap_width - og_snap_part_overlap, 1.4])
-            rotate([90, 0, 180]) og_snap_tab_large(fitment = 1.0);
+        // On a thin snap the large tab gets a new ramp from the cut on; the side that locks stays the same.
+        intersection_for (z = [1.4, max(1.4, cut)])
+            translate([(og_snap_width + 14) / 2, og_snap_width - og_snap_part_overlap, z])
+                rotate([90, 0, 180]) og_snap_tab(x_scale = 1.0, y_scale = (5.4 - z) / 4, z_scale = 1.0);
     } else {
         translate([(og_snap_width + og_snap_short_tab_length) / 2 + 0.4, og_snap_width - og_snap_part_overlap, 6.8 - og_snap_lite_thickness])
             rotate([90, 0, 180]) og_snap_tab_small(fitment);
@@ -6582,7 +6589,7 @@ module og_primary_box() {
 }
 
 
-module og_opengrid_snap(snap_body, fitment) {
+module og_opengrid_snap(snap_body, fitment, cut) {
     union() {
         difference() {
             og_primary_box();
@@ -6595,7 +6602,7 @@ module og_opengrid_snap(snap_body, fitment) {
                 og_bottom_half_snapfit_cutouts();
             }
         }
-        og_top_tab(body = snap_body, fitment = fitment);
+        og_top_tab(body = snap_body, fitment = fitment, cut = cut);
         og_bottom_tab(fitment = fitment);
         og_left_tab(fitment = fitment);
         og_right_tab(fitment = fitment);
