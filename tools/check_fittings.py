@@ -409,7 +409,7 @@ OG_LITE_BOARD = 4  # mm; a Lite board is the front of a standard board, for the 
 OG_DEPTHS = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6]  # mm between the bin and the front of the board
 OG_SCAD = """include <{scad}>
 echo(str("OPENGRID ", cube_x + cube_depth, " ", opengrid_snap_cols, " ", opengrid_snap_spacing_x, " ",
-    opengrid_snap_rows, " ", opengrid_snap_spacing_z, " ", opengrid_snap_row_start_z - 12.1 + og_snap_width / 2));
+    opengrid_snap_rows, " ", opengrid_snap_spacing_z, " ", opengrid_snap_row_start_z + 0.3));
 """
 OG_BOARD = """
 // [depth, half width of the opening, half diagonal of the opening] of a standard 6.8 mm board
@@ -471,10 +471,10 @@ def check_opengrid(tmp, body, thickness):
     return errors
 
 
-# mm3 per snap: 1.3 times what the snaps of the official openGrid code (QuackWorks) give in this
-# test, 10.3 and 15.9. Snaps mounted back to front give 33 and 45.
-OG_MAX_OVERLAP = {"Symmetric": 13.4, "Directional": 20.7}
-OG_MAX_SEATED = 3
+# mm3 per snap. The snaps of the official openGrid code (QuackWorks) give 10.3 and 15.9 at most on
+# the way in and 0.0 when seated; snaps mounted back to front give 33 and 45.
+OG_MAX_OVERLAP = {"Symmetric": 11, "Directional": 17}
+OG_MAX_SEATED = 0.1  # with more, the bin does not sit flush against the board
 OG_MIN_OVERLAP = 5
 
 
