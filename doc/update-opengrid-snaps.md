@@ -33,6 +33,19 @@ David D.
 - [ ] The Customizer shows the snaps complete, for Symmetric and Directional, and for 6.8, 4 and 3.4 mm.
 - [ ] Reply to the comment on 3890012, after the user has approved the text.
 
+# Old round listing 2726352: replace the OpenSCAD file
+
+Asked by the user on 2026-12-30. [Round trays and bins for MultiBoard (all sizes)](https://makerworld.com/en/models/2726352)
+offers `round_tray-v8.scad` (2026-05-22) in the Customizer, with the same openGrid snap that does not fit.
+
+- [ ] Replace `round_tray-v8.scad` by `round_tray-v9.scad` of the round tray repo, after the test print. The listing
+      is for original MultiBoard plates: set the defaults of the uploaded file to what the listing shows
+      (`mounting_system`, and `multiboard_generation` = original), and check every mounting system in the Customizer.
+- [ ] Replace the print profile "OpenGrid Snaps, no notch, height 40mm, 11-141" by
+      `export/3mf/round_tray-v9-opengrid_snap-h40_small.3mf`: it has the old snap too.
+- [ ] The description links to the Customizer with the file name `round_tray-v8.scad`; update that link.
+- [ ] Keep the title: it ranks first for "multiboard round bin".
+
 # Wider smallest bins for MultiBoard snaps and Multiconnect
 
 Prepared on 2026-12-30, **not uploaded**. A bin of one grid unit (25 mm) is too narrow for these fittings with
