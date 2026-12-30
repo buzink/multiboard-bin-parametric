@@ -45,6 +45,10 @@ community specification and not with the modules of bin.scad:
 Part 6 exports 3MF files and checks that they hold one color: with a second color a slicer
 assigns some faces to a second filament.
 
+Part 7 pushes a bin with openGrid snaps into a reference board (standard, 6.8 mm) and measures how
+much the two overlap on the way in: only the snap tabs may touch. This fails when the snaps are
+mounted back to front or are too wide. The Lite thicknesses are not checked.
+
 Exits with status 1 when a check fails.
 """
 import argparse
@@ -398,9 +402,81 @@ def check_color(out_dir, number):
     return [] if len(colors) <= 1 else [f"{len(colors)} colors: {', '.join(sorted(colors))}"]
 
 
+# openGrid fit: bins pushed into a reference board, drawn here from the openGrid board profile
+# and not with the modules of the model.
+OG_BODIES = ["Symmetric", "Directional"]
+OG_DEPTHS = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6]  # mm between the bin and the front of the board
+OG_SCAD = """include <{scad}>
+echo(str("OPENGRID ", cube_x + cube_depth, " ", opengrid_snap_cols, " ", opengrid_snap_spacing_x, " ",
+    opengrid_snap_rows, " ", opengrid_snap_spacing_z, " ", opengrid_snap_row_start_z - 12.1 + og_snap_width / 2));
+"""
+OG_BOARD = """
+// [depth, half width of the opening, half diagonal of the opening] of a standard 6.8 mm board
+profile = [[0, 12.9, 15.629], [0.4, 12.5, 15.229], [1.4, 12.5, 14.229], [2.4, 13.2, 14.229],
+    [4.4, 13.2, 14.229], [5.4, 12.5, 14.229], [6.4, 12.5, 15.229], [6.8, 12.9, 15.629]];
+module stack(i, turn) for (n = [0:len(profile) - 2]) hull() for (p = [profile[n], profile[n + 1]])
+    translate([0, 0, p[0]]) rotate(turn) linear_extrude(0.0001, center = true) square(2 * p[i], center = true);
+module cell() difference() {
+    translate([-14, -14, 0]) cube([28, 28, 6.8]);
+    intersection() { stack(1, 0); stack(2, 45); }
+}
+"""
+
+
+def check_opengrid(tmp, body):
+    """Overlap in mm3 per snap while the bin goes into the board: no more than the snap tabs cause."""
+    source, stl = Path(tmp) / f"opengrid-{body}.scad", Path(tmp) / f"opengrid-{body}.stl"
+    source.write_text(OG_SCAD.format(scad=SCAD))
+    result = openscad(["-o", str(stl), "-D", 'mounting_system="opengrid_snap"',
+                       "-D", f'opengrid_snap_body="{body}"', str(source)])
+    match = re.search(r"OPENGRID ([^\"]+)", result.stderr)
+    if not match or not stl.exists():
+        return ["no openGrid values echoed"]
+    wall_x, cols, pitch_y, rows, pitch_z, z0 = map(float, match.group(1).split())
+    centers = [((c - (cols - 1) / 2) * pitch_y, z0 + r * pitch_z)
+               for c in range(int(cols)) for r in range(int(rows))]
+    if not centers:
+        return ["no snaps"]
+
+    def overlap(depth):
+        case, out = Path(tmp) / f"og-{body}-{depth}.scad", Path(tmp) / f"og-{body}-{depth}.stl"
+        cells = " ".join(f"translate([{wall_x + depth}, {y}, {z}]) rotate([0, 90, 0]) cell();" for y, z in centers)
+        case.write_text(f'{OG_BOARD}intersection() {{ import("{stl}"); union() {{ {cells} }} }}\n')
+        run = openscad(["-o", str(out), "--export-format", "asciistl", str(case)])
+        if "object is empty" in run.stderr:
+            return 0
+        if run.returncode != 0 or not out.exists():
+            raise RuntimeError(run.stderr[-300:])
+        points = [tuple(map(float, line.split()[1:4])) for line in out.read_text().splitlines()
+                  if line.lstrip().startswith("vertex")]
+        return abs(sum(a[0] * (b[1] * c[2] - b[2] * c[1]) - a[1] * (b[0] * c[2] - b[2] * c[0])
+                       + a[2] * (b[0] * c[1] - b[1] * c[0])
+                       for a, b, c in zip(*[iter(points)] * 3))) / 6 / len(centers)
+
+    volumes = [overlap(d) for d in OG_DEPTHS]
+    if os.environ.get("OG_VERBOSE"):
+        print(body, len(centers), "snaps", [round(v, 1) for v in volumes])
+    errors = []
+    if max(volumes) > OG_MAX_OVERLAP[body]:
+        errors.append(f"snap overlaps the board by {max(volumes):.1f} mm3 on the way in, "
+                      f"at most {OG_MAX_OVERLAP[body]:g}")
+    if volumes[0] > OG_MAX_SEATED:
+        errors.append(f"seated snap overlaps the board by {volumes[0]:.1f} mm3, at most {OG_MAX_SEATED:g}")
+    if max(volumes) < OG_MIN_OVERLAP:
+        errors.append("snap tabs do not reach behind the rim of the board")
+    return errors
+
+
+# mm3 per snap: 1.3 times what the snaps of the official openGrid code (QuackWorks) give in this
+# test, 10.3 and 15.9. Snaps mounted back to front give 33 and 45.
+OG_MAX_OVERLAP = {"Symmetric": 13.4, "Directional": 20.7}
+OG_MAX_SEATED = 3
+OG_MIN_OVERLAP = 5
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 6 (renders)")
+    parser.add_argument("--no-render", action="store_true", help="skip parts 2 to 7 (renders)")
     args = parser.parse_args()
     jobs = os.cpu_count() or 4
     failed = 0
@@ -484,6 +560,14 @@ def main():
                     failed += 1
                     print("FAIL color", *case, "-", "; ".join(problems))
             print(f"3MF color: {sum(1 for p in color_results if not p)}/{len(COLOR_CASES)} cases pass")
+        if not args.no_render:
+            with ThreadPoolExecutor(len(OG_BODIES)) as pool:
+                og_results = list(pool.map(lambda b: check_opengrid(tmp, b), OG_BODIES))
+            for body, problems in zip(OG_BODIES, og_results):
+                if problems:
+                    failed += 1
+                    print("FAIL openGrid fit", body, "-", "; ".join(problems))
+            print(f"openGrid fit: {sum(1 for p in og_results if not p)}/{len(OG_BODIES)} snap types pass")
     sys.exit(1 if failed else 0)
 
 

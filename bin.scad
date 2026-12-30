@@ -221,10 +221,10 @@ peg_spacing_default_screws = 25;
 // openGrid snap hidden
 
 // Fine-tune snap tab tightness; higher is tighter
-opengrid_snap_fitment = 0.4;
+opengrid_snap_fitment = 0.56;
 
 // Bare snap body dimensions from openGrid snap generator geometry
-og_snap_width = 25;
+og_snap_width = 24.8; // the board opening is 25 mm
 og_snap_long_side_length = 18.2745;
 og_snap_short_side_length = 15.1632;
 og_snap_short_tab_length = 10.8;
@@ -2490,8 +2490,10 @@ module back_fittings() {
                 // Conditional snap body type: Directional only for top row if requested, Symmetric for all others
                 snap_body_type = (row == opengrid_snap_rows - 1 && opengrid_snap_body == "Directional") ? "Directional" : "Symmetric";
                 difference() {
-                    translate([cube_x + cube_depth, y_off - og_snap_width / 2, z_off - 12.1])
-                        rotate([0, 90, 0])
+                    // The snap is authored with its wide corners at the top (z = thickness): that side goes
+                    // against the wall, because the wide corners do not fit through the board.
+                    translate([cube_x + cube_depth + opengrid_snap_thickness, y_off + og_snap_width / 2, z_off - 12.1])
+                        rotate([0, 90, 180])
                             rotate([0, 0, 90])
                                 opengrid_bare_snap(snap_body_type, opengrid_snap_fitment, opengrid_snap_thickness);
                     cylinder(h = cube_height + 1, d = inner_diameter, $fn = 128);
