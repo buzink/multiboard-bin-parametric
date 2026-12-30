@@ -425,7 +425,7 @@ module cell(board) difference() {
 
 
 def check_opengrid(tmp, body, thickness):
-    """Overlap in mm3 per snap while the bin goes into the board: no more than the snap tabs cause."""
+    """Overlap in mm3 per snap while the bin goes into the board: the same as with the original snap."""
     source, stl = (Path(tmp) / f"opengrid-{body}-{thickness}.{ext}" for ext in ("scad", "stl"))
     source.write_text(OG_SCAD.format(scad=SCAD))
     result = openscad(["-o", str(stl), "-D", 'mounting_system="opengrid_snap"',
@@ -460,22 +460,21 @@ def check_opengrid(tmp, body, thickness):
     volumes = [overlap(d) for d in OG_DEPTHS]
     if os.environ.get("OG_VERBOSE"):
         print(body, thickness, len(centers), "snaps", [round(v, 1) for v in volumes])
-    errors = []
-    if max(volumes) > OG_MAX_OVERLAP[body]:
-        errors.append(f"snap overlaps the board by {max(volumes):.1f} mm3 on the way in, "
-                      f"at most {OG_MAX_OVERLAP[body]:g}")
-    if volumes[0] > OG_MAX_SEATED:
-        errors.append(f"seated snap overlaps the board by {volumes[0]:.1f} mm3, at most {OG_MAX_SEATED:g}")
-    if max(volumes) < OG_MIN_OVERLAP:
-        errors.append("snap tabs do not reach behind the rim of the board")
-    return errors
+    original = OG_ORIGINAL[body, "Lite" if thickness < 6.8 else "Standard"]
+    return [f"{depth} mm before the board the snap overlaps it by {got:.1f} mm3, the original by {want:g}"
+            for depth, got, want in zip(OG_DEPTHS, volumes, original) if abs(got - want) > OG_TOL]
 
 
-# mm3 per snap. The snaps of the official openGrid code (QuackWorks) give 10.3 and 15.9 at most on
-# the way in and 0.0 when seated; snaps mounted back to front give 33 and 45.
-OG_MAX_OVERLAP = {"Symmetric": 11, "Directional": 17}
-OG_MAX_SEATED = 0.1  # with more, the bin does not sit flush against the board
-OG_MIN_OVERLAP = 5
+# Overlap in mm3 per snap at each of OG_DEPTHS, measured in this test with the bare snaps of David D
+# (https://makerworld.com/models/1179191: Bare Snap, Bare Lite Snap, Bare Directional Snap v2.1 and
+# Bare Directional Lite Snap v2). At depth 0 there is none: the bin sits flush against the board.
+OG_ORIGINAL = {
+    ("Symmetric", "Standard"): [0.0, 3.5, 8.4, 11.1, 7.8, 0, 0, 0, 0],
+    ("Symmetric", "Lite"): [0.0, 3.5, 8.2, 9.8, 5.9, 0, 0, 0, 0],
+    ("Directional", "Standard"): [0.0, 9.1, 20.6, 28.2, 28.8, 21.2, 13.3, 3.8, 0],
+    ("Directional", "Lite"): [0.0, 6.2, 13.8, 17.1, 13.3, 1.4, 0, 0, 0],
+}
+OG_TOL = 0.2  # mm3; a snap that is 0.01 mm too wide already differs more
 
 
 def main():
