@@ -28,9 +28,6 @@ TWEAK_TABS = [
     "Screw tweaks",
 ]
 
-# Parameters fixed in every MultiBoard snap listing: a debug switch.
-SNAP_COMMON = {"debug_heavy_fases": "false"}
-
 
 def _entry(title, method, generation, pitch, board, connector, fixed, keep_tabs, tag=None, peg_spacing_fixed=True):
     """One listing.
@@ -58,7 +55,7 @@ LISTINGS = {
         "MultiBoard Simplicity Bins – Parametric, Snap-On", "snaps_multiboard", "simplicity", 25,
         "MultiBoard Simplicity", "MultiBoard snaps",
         # multiboard_snap_type is for original plates only.
-        {"multiboard_snap_type": '"normal"', **SNAP_COMMON}, ["MultiBoard Snap tweaks"],
+        {"multiboard_snap_type": '"normal"'}, ["MultiBoard Snap tweaks"],
     ),
     "pegclicks": _entry(
         "Bins for new MultiBoard Simplicity (PegClicks)", "pegs_multiboard", "simplicity", 25,
@@ -92,7 +89,7 @@ LISTINGS = {
         "Bins for original MultiBoard (snaps)", "snaps_multiboard", "original", 25,
         "original MultiBoard plates", "MultiBoard snaps",
         # multiboard_simplicity_top_snap has no effect on original plates.
-        {"multiboard_simplicity_top_snap": '"hooked"', **SNAP_COMMON}, ["MultiBoard Snap tweaks"],
+        {"multiboard_simplicity_top_snap": '"hooked"'}, ["MultiBoard Snap tweaks"],
     ),
     "pegs-original": _entry(
         "Bins for original MultiBoard (pegs)", "pegs_multiboard", "original", 25,
@@ -111,7 +108,7 @@ OTHER_LISTINGS = {
     # Files and profiles: tools/make_gridfinity_listing.py
     "gridfinity": {
         "title": "Gridfinity Holder: MultiBoard, openGrid, SKÅDIS",
-        "fixed": {"size_system": '"gridfinity"', "inner_width": "200", "inner_depth": "40", "inner_height": "35", **SNAP_COMMON},
+        "fixed": {"size_system": '"gridfinity"', "inner_width": "200", "inner_depth": "40", "inner_height": "35"},
         "defaults": {"gridfinity_floor": '"grid"', "lid_type": '"gridfinity"'},
         "renames": {"Bin": "Walls and bottom thickness", "Gridfinity size (when size system is Gridfinity)": "Gridfinity size"},
         "first_tab": "Gridfinity size",

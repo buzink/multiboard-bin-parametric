@@ -58,10 +58,10 @@ Prepared on 2026-12-30, **not uploaded**. A bin of one grid unit (25 mm) is too 
 | Listing | Smallest bin | Print profiles | Description |
 |---|---|---|---|
 | 3876306, Simplicity snaps | 27 mm (was 25) | `export/3mf/bin-snaps_multiboard-d*_small.3mf`; `export/listings/snaps/starter/4-*`, `5-*` | `doc/listing-snaps-description.html` |
-| draft 11417966, original snaps | 29 mm (was 25) | `export/3mf/bin-snaps_multiboard-original-d*_small.3mf` | `doc/listing-snaps-original-description.html` |
+| draft 11417966, original snaps | 30 mm (was 25) | `export/3mf/bin-snaps_multiboard-original-d*_small.3mf` | `doc/listing-snaps-original-description.html` |
 | draft 11379140, Multiconnect | 27 mm (was 25) | `export/3mf/bin-multiconnect-d*_small.3mf` | `doc/listing-multiconnect-description.html` |
 
-The names of the small profiles change with the inner width: 21-144 mm (27 mm bins) and 23-144 mm (29 mm bin).
+The names of the small profiles change with the inner width: 21-144 mm (27 mm bins) and 24-144 mm (30 mm bin).
 The files from before are in `tmp/before-wider-smallest-bin/`.
 
 Multiconnect bins of 50 and 200 mm wide have fewer slots than in the draft, also because of the 3 mm rule.

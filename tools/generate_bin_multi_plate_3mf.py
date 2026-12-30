@@ -101,7 +101,7 @@ def width_counts(pitch: float) -> tuple[list[int], list[int]]:
 
 # Per listing whose fitting does not fit on a bin of one grid unit: the smallest outer width in whole mm
 # that leaves fitting_edge_clearance (3 mm) on both sides of it. Narrower bins come out without a fitting.
-MIN_OUTER_WIDTH = {"opengrid": 31.0, "snaps": 27.0, "snaps-original": 29.0, "multiconnect": 27.0}
+MIN_OUTER_WIDTH = {"opengrid": 31.0, "snaps": 27.0, "snaps-original": 30.0, "multiconnect": 27.0}
 
 
 def inner_width_for(n: int, pitch: float, key: str) -> float:

@@ -321,7 +321,6 @@
             "enclosed"
           ]
         },
-        "debug_heavy_fases": false,
         "lid_clearance": [
           {
             "lid_enabled": [
