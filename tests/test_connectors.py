@@ -46,7 +46,8 @@ c = mounting_system == "snaps_multiboard" ? [multiboard_snap_cols, multiboard_sn
         push_fit_row_start_z + (push_fit_rows - 1) * push_fit_spacing_z, push_fit_spacing_z] :
     mounting_system == "hooks_skadis" ? [skadis_cols, skadis_spacing_x, skadis_top_row_start_z, skadis_spacing_z] :
     mounting_system == "rails_lite_multibin" ? [rail_cols, rail_spacing_x, rail_mount_z, 0] :
-    mounting_system == "opengrid_snap" ? [opengrid_snap_cols, opengrid_snap_spacing_x, opengrid_snap_center_z, 0] :
+    mounting_system == "opengrid_snap" ? [opengrid_snap_cols, opengrid_snap_spacing_x, opengrid_snap_top_row_center_z,
+        opengrid_snap_spacing_z] :
     [peg_cols, peg_spacing_x, cube_height, 0];
 echo(str("PLACE ", cube_x + cube_depth, " ", c[0], " ", c[1], " ", c[2], " ", c[3], " ", cube_height{extra}));
 """
@@ -116,9 +117,11 @@ MATCHES = {
     "Multiconnect slot, quick release": (
         {"mounting_system": "multiconnect", "slot_quick_release": True}, 0, "multiconnect-david-d/STL/multiconnect-v2_top-back.stl",
         [[0, 0, 1, -6.4], [1, 0, 0, -150], [0, 1, 0, 0]], {"window": SLOT}),
-    "openGrid snap": (
-        opengrid, 0, "opengrid-david-d/openGrid Bare Directional Snap v2.1.3mf", inward(6.8),
-        {"window": [[0.02, 9], [-13.4, 13.4], [-13.4, 13.6]]}),
+    # A Directional snap in the top row, Symmetric snaps below it.
+    **{f"openGrid snap, {body}": (
+        opengrid, row, f"opengrid-david-d/openGrid Bare {file}.3mf", inward(6.8),
+        {"window": [[0.02, 9], [-13.4, 13.4], [-13.4, 13.6]]})
+       for row, (body, file) in enumerate((("Directional", "Directional Snap v2.1"), ("Symmetric", "Snap")))},
 }
 # Same shape as another case, somewhere else on the bin: name: (settings, row, official model, options)
 SAME_AS = {

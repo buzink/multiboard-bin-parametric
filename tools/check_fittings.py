@@ -427,7 +427,7 @@ OG_BOARD_THICKNESS = 6.8  # mm
 OG_DEPTHS = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6]  # mm between the bin and the front of the board
 OG_SCAD = """include <{scad}>
 echo(str("OPENGRID ", cube_x + cube_depth, " ", opengrid_snap_cols, " ", opengrid_snap_spacing_x, " ",
-    opengrid_snap_rows, " ", opengrid_snap_center_z));
+    opengrid_snap_rows, " ", opengrid_snap_spacing_z, " ", opengrid_snap_top_row_center_z));
 """
 OG_BOARD = """
 // [depth, half width of the opening, half diagonal of the opening] of a standard 6.8 mm board
@@ -446,17 +446,26 @@ def check_opengrid(tmp):
     """Overlap in mm3 per snap while the bin goes into the board: the same as with the original snap."""
     source, stl = (Path(tmp) / f"opengrid.{ext}" for ext in ("scad", "stl"))
     source.write_text(OG_SCAD.format(scad=SCAD))
-    result = openscad(["-o", str(stl), "-D", 'mounting_system="opengrid_snap"', str(source)])
+    result = openscad(["-o", str(stl), "-D", 'mounting_system="opengrid_snap"',
+                       "-D", "inner_height=70", str(source)])
     match = re.search(r"OPENGRID ([^\"]+)", result.stderr)
     if not match or not stl.exists():
         return ["no openGrid values echoed"]
-    wall_x, cols, pitch_y, rows, center_z = map(float, match.group(1).split())
-    centers = [((c - (cols - 1) / 2) * pitch_y, center_z) for c in range(int(cols))]
-    if not centers or rows != 1:
-        return [f"{int(cols)} x {int(rows)} snaps instead of one row"]
+    wall_x, cols, pitch_y, rows, pitch_z, top_z = map(float, match.group(1).split())
+    if cols < 1 or rows < 2:
+        return [f"{int(cols)} x {int(rows)} snaps: a lower row is needed for this check"]
+    problems = []
+    for row, (body, original) in enumerate(OG_ORIGINAL.items()):
+        centers = [((c - (cols - 1) / 2) * pitch_y, top_z - row * pitch_z) for c in range(int(cols))]
+        problems += [f"{body}: {p}" for p in compare_opengrid(tmp, stl, wall_x, centers, body, original)]
+    return problems
+
+
+def compare_opengrid(tmp, stl, wall_x, centers, body, original):
+    """Compare the overlap of one row of snaps with the original snap."""
 
     def overlap(depth):
-        case, out = (Path(tmp) / f"og-{depth}.{ext}" for ext in ("scad", "stl"))
+        case, out = (Path(tmp) / f"og-{body}-{depth}.{ext}" for ext in ("scad", "stl"))
         cells = " ".join(f"translate([{wall_x + depth}, {y}, {z}]) rotate([0, 90, 0]) cell({OG_BOARD_THICKNESS});" for y, z in centers)
         case.write_text(f'{OG_BOARD}intersection() {{ import("{stl}"); union() {{ {cells} }} }}\n')
         run = openscad(["-o", str(out), "--export-format", "asciistl", str(case)])
@@ -472,14 +481,18 @@ def check_opengrid(tmp):
 
     volumes = [overlap(d) for d in OG_DEPTHS]
     if os.environ.get("OG_VERBOSE"):
-        print(len(centers), "snaps", [round(v, 1) for v in volumes])
+        print(body, len(centers), "snaps", [round(v, 1) for v in volumes])
     return [f"{depth} mm before the board the snap overlaps it by {got:.1f} mm3, the original by {want:g}"
-            for depth, got, want in zip(OG_DEPTHS, volumes, OG_ORIGINAL) if abs(got - want) > OG_TOL]
+            for depth, got, want in zip(OG_DEPTHS, volumes, original) if abs(got - want) > OG_TOL]
 
 
-# Overlap in mm3 per snap at each of OG_DEPTHS, measured in this test with the Bare Directional Snap v2.1 of
-# David D (https://makerworld.com/models/1179191). At depth 0 there is none: the bin sits flush against the board.
-OG_ORIGINAL = [0.0, 9.1, 20.6, 28.2, 28.8, 21.2, 13.3, 3.8, 0]
+# Overlap in mm3 per snap at each of OG_DEPTHS, measured in this test with the Bare Directional Snap v2.1
+# (top row) and the Bare Snap (rows below) of David D (https://makerworld.com/models/1179191). At depth 0 there is
+# none: the bin sits flush against the board.
+OG_ORIGINAL = {
+    "Directional": [0.0, 9.1, 20.6, 28.2, 28.8, 21.2, 13.3, 3.8, 0],
+    "Symmetric": [0.0, 3.5, 8.4, 11.1, 7.8, 0, 0, 0, 0],
+}
 OG_TOL = 0.2  # mm3; a snap that is 0.01 mm too wide already differs more
 
 
@@ -561,7 +574,7 @@ def main():
                     failed += 1
                     print("FAIL gridfinity render", *case, "-", "; ".join(problems[:3]))
             print(f"Gridfinity render: {sum(1 for p in gf_results if not p)}/{len(gf_renders)} cases clean")
-            sliver_modules = ["gridfinity_floor_ribs()", "gridfinity_tray()", "opengrid_bare_snap()"]
+            sliver_modules = ["gridfinity_floor_ribs()", "gridfinity_tray()", "opengrid_bare_snap(true)", "opengrid_bare_snap(false)"]
             sliver_results = [check_slivers(tmp, m) for m in sliver_modules]
             for module, problems in zip(sliver_modules, sliver_results):
                 if problems:

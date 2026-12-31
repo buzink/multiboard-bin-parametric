@@ -32,6 +32,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from opengrid_support import add_support_blockers  # noqa: E402
 from make_listing_scad import LISTINGS, STARTER_LISTINGS, STARTER_SIZES, starter_size  # noqa: E402
 
 
@@ -789,6 +790,7 @@ def _write_combined_3mf(
         plate_x_offsets.append(centre_x + col * spacing_x)
         plate_y_offsets.append(centre_y + plate_row * spacing_y)
 
+    opengrid = any("opengrid_snap" in d for p in _job_plates(job) for d in p.defines) or job.mounting_method == "opengrid_snap"
     with zipfile.ZipFile(job.output, "w", compression=zipfile.ZIP_DEFLATED) as zf:
         zf.writestr("[Content_Types].xml", _content_types_xml())
         zf.writestr("_rels/.rels", _rels_xml())
@@ -796,7 +798,7 @@ def _write_combined_3mf(
         zf.writestr("3D/3dmodel.model", _build_root_model_xml(object_ids, part_ids, obj_x_offsets, obj_y_offsets))
         zf.writestr("Metadata/model_settings.config", _build_model_settings_config(job, rendered_objects, object_ids, part_ids, plate_x_offsets, plate_y_offsets))
         project_settings = _project_settings_config(project_template)
-        if any("opengrid_snap" in d for p in _job_plates(job) for d in p.defines) or job.mounting_method == "opengrid_snap":  # the openGrid snaps start in the air
+        if opengrid:  # the openGrid snaps start in the air
             project_settings = _with_auto_support(project_settings)
         zf.writestr("Metadata/project_settings.config", project_settings)
         zf.writestr("Metadata/cut_information.xml", _cut_information_xml(num_objects))
@@ -820,6 +822,9 @@ def _write_combined_3mf(
                 zf.writestr(f"Metadata/plate_no_light_{idx}.png", ONE_BY_ONE_PNG)
                 zf.writestr(f"Metadata/top_{idx}.png", ONE_BY_ONE_PNG)
                 zf.writestr(f"Metadata/pick_{idx}.png", ONE_BY_ONE_PNG)
+
+    if opengrid:
+        add_support_blockers(job.output)
 
 
 
