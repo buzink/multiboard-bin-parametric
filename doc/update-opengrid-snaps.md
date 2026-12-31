@@ -1,9 +1,20 @@
 # Update of the openGrid listings: snaps that fit
 
-Prepared on 2026-12-30, changed on 2026-12-31. **Nothing is uploaded yet.** Upload after the second test print
-(`tmp/opengrid-snap-fit-test/2026-12-31c/opengrid-two-rows-test.3mf` in the round tray repo) holds and has clean
-snaps, and after the user's yes. Published listings are updated through an edit draft: see
-"Replace" in `doc/plan-listings.md` of the round tray repo.
+**Done on 2026-12-31**, after the user's test prints of the openGrid and MultiBoard snaps held and the user's yes.
+All live listings with these snaps have the new SCAD, print profiles and description:
+
+| Listing | Replaced | State on 2026-12-31 |
+|---|---|---|
+| 3890012, round, openGrid | SCAD, 16 profiles and their images, 4 gallery images, description | live, SCAD checked |
+| 3889985, bins, openGrid | SCAD, 16 profiles and their images, 2 gallery images, description | live, SCAD checked |
+| 2726352, round, all sizes | SCAD v8 -> v9 (defaults: MultiBoard snaps, original), 7 original snap profiles, 1 openGrid profile, description | live, SCAD checked |
+| 3865510, round, original snaps | SCAD, 16 profiles, support line in the description | live, SCAD checked |
+| 3851979, round, Simplicity snaps | SCAD, 16 profiles, support line in the description | live, SCAD checked |
+| 3876306, bins, Simplicity snaps | SCAD, 16 profiles with names and images (smallest bin 27 mm), description | submitted, being reviewed |
+| draft 11417966, bins, original snaps | nothing yet: the slice limit was reached | **to do**, then the user decides about publishing |
+
+The original MultiBoard snaps have no test print of their own that we know of. The comment on 3890012 has a reply.
+The text below is the preparation; its open boxes are settled by the table above.
 
 Reason: a user reported on listing 3890012 (2026-12-29) that the snaps are too big. They were
 mounted back to front, too wide, and too high for Lite boards. They now follow the Bare
