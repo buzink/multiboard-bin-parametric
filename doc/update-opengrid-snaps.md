@@ -10,7 +10,7 @@ All live listings with these snaps have the new SCAD, print profiles and descrip
 | 2726352, round, all sizes | SCAD v8 -> v9 (defaults: MultiBoard snaps, original), 7 original snap profiles, 1 openGrid profile, description | live, SCAD checked |
 | 3865510, round, original snaps | SCAD, 16 profiles, support line in the description | live, SCAD checked |
 | 3851979, round, Simplicity snaps | SCAD, 16 profiles, support line in the description | live, SCAD checked |
-| 3876306, bins, Simplicity snaps | SCAD, 16 profiles with names and images (smallest bin 27 mm), description | submitted, being reviewed |
+| 3876306, bins, Simplicity snaps | SCAD, 16 profiles with names and images (smallest bin 27 mm), description | live, SCAD checked |
 | draft 11417966, bins, original snaps | nothing yet: the slice limit was reached | **to do**, then the user decides about publishing |
 
 The original MultiBoard snaps have no test print of their own that we know of. The comment on 3890012 has a reply.
