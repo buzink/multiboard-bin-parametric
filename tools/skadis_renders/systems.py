@@ -8,7 +8,7 @@ def S(tag,cell,proj,hole,pen,col,wall,rnd=None,pitch=2.5,gap=1.2,**k): return di
 SYS={
  'snaps':         S('snaps_multiboard','simplicity',6.0,'center',.3,'34383d','paint',rnd='snaps_multiboard-simplicity'),
  'pegclicks':     S('pegs_multiboard','simplicity',6.2,'corner',.3,'34383d','paint',rnd='pegs_multiboard-simplicity'),
- 'opengrid':      S('opengrid_snap','opengrid',6.8,'center',.45,'d9d8d3','paint',pitch=2.8),
+ 'opengrid':      S('opengrid_snap','opengrid',7.3,'center',.45,'d9d8d3','paint',pitch=2.8),
  'pegboard':      S('pegs_round','pegboard',13.8,'center',.3,'e9e4d8','paint',gap=1.9),
  'multibin':      S('rails_lite_multibin','original',0,'center',0,'1b1b1d','wood',rail='lite'),
  'multiconnect':  S('multiconnect','original',0,'center',0,'1b1b1d','paint',rail='multiconnect'),

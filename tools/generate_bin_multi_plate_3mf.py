@@ -627,13 +627,25 @@ def _project_settings_config(template_path: Path | None) -> bytes:
     return json.dumps(payload, separators=(",", ":")).encode("utf-8")
 
 
-def _with_auto_support(config: bytes) -> bytes:
-    """Turn on support with the slicer's default type, tree(auto), from the bed and from the part."""
+# The snaps start in the air, so these mounting methods print with support. openGrid uses the slicer's default
+# type; MultiBoard snaps use the settings of the test print that fitted (2026-12-31).
+SUPPORT_SETTINGS = {
+    "opengrid_snap": {"support_type": "tree(auto)", "support_on_build_plate_only": "0"},
+    "snaps_multiboard": {"support_type": "normal(auto)", "support_on_build_plate_only": "1"},
+}
+
+
+def _with_support(config: bytes, mounting_method: str) -> bytes:
+    """Turn on support in the project settings, for the mounting methods that need it."""
+    if mounting_method not in SUPPORT_SETTINGS:
+        return config
     settings = json.loads(config.decode("utf-8"))
-    settings.update(enable_support="1", support_type="tree(auto)", support_style="default", support_on_build_plate_only="0")
+    chosen = {"enable_support": "1", "support_style": "default", **SUPPORT_SETTINGS[mounting_method]}
+    different = {key for key, value in chosen.items() if settings.get(key) != value}
+    settings.update(chosen)
     changed = settings.get("different_settings_to_system")
     if changed:  # the slicer lists every setting that differs from its preset here
-        changed[0] = ";".join(sorted({*filter(None, changed[0].split(";")), "enable_support"}))
+        changed[0] = ";".join(sorted({*filter(None, changed[0].split(";")), "enable_support", *different}))
     return json.dumps(settings, indent=4, ensure_ascii=False).encode("utf-8")
 
 
@@ -798,8 +810,7 @@ def _write_combined_3mf(
         zf.writestr("3D/3dmodel.model", _build_root_model_xml(object_ids, part_ids, obj_x_offsets, obj_y_offsets))
         zf.writestr("Metadata/model_settings.config", _build_model_settings_config(job, rendered_objects, object_ids, part_ids, plate_x_offsets, plate_y_offsets))
         project_settings = _project_settings_config(project_template)
-        if opengrid:  # the openGrid snaps start in the air
-            project_settings = _with_auto_support(project_settings)
+        project_settings = _with_support(project_settings, job.mounting_method)
         zf.writestr("Metadata/project_settings.config", project_settings)
         zf.writestr("Metadata/cut_information.xml", _cut_information_xml(num_objects))
         zf.writestr("Metadata/slice_info.config", _slice_info_config())
