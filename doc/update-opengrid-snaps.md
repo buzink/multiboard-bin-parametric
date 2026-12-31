@@ -1,13 +1,21 @@
 # Update of the openGrid listings: snaps that fit
 
-Prepared on 2026-12-30. **Nothing is uploaded yet.** Upload after the test print
-(`tmp/opengrid-snap-fit-test/2026-12-31/opengrid-test-print-2026-12-31.3mf` in the round tray repo) clicks and
-sits flush, and after the user's yes. Published listings are updated through an edit draft: see
+Prepared on 2026-12-30, changed on 2026-12-31. **Nothing is uploaded yet.** Upload after the second test print
+(`tmp/opengrid-snap-fit-test/2026-12-31b/opengrid-H-auto-support.3mf` in the round tray repo) holds and has clean
+snaps, and after the user's yes. Published listings are updated through an edit draft: see
 "Replace" in `doc/plan-listings.md` of the round tray repo.
 
 Reason: a user reported on listing 3890012 (2026-12-29) that the snaps are too big. They were
-mounted back to front, too wide, and too high for Lite boards. They now follow the bare snaps of
-David D.
+mounted back to front, too wide, and too high for Lite boards. They now follow the Bare
+Directional Snap v2.1 of David D.
+
+First test print (2026-12-31): only H, the Directional snap for a standard board, held. The Symmetric and Lite
+snaps came out of the board at once. All undersides were bad, with support too; that file was sliced for a Cool
+Plate (bed at 35 °C instead of the 55 °C of a Textured PEI Plate), which may be part of the cause. So:
+
+- only the Directional snap for 6.8 mm boards is left; there is no choice of thickness or body in the Customizer;
+- it is in one row at the top of the bin: a second row below it does not go in when the bin tilts into the board;
+- the openGrid profiles have support on, with the default type tree(auto).
 
 `export/` is not in git; the published files are kept in `tmp/opengrid-before-snap-fix/` of each repo.
 
@@ -30,11 +38,12 @@ David D.
 - [ ] The live description of 3890012 says "tray" and has the older *Maximize mounting fittings* text; the
       description in the repo says "bin" and *Number of fittings*. Keep the wording the user wants.
 - [ ] Every profile is sliced, also after a reload. MakerWorld has a daily slice limit of about 42.
-- [ ] The Customizer shows the snaps complete, for Symmetric and Directional, and for 6.8, 4 and 3.4 mm.
-- [ ] Support: the profiles have none, and Bambu Studio warns about floating regions. The lower snap tab starts in
-      the air about 7 mm above the bed, as in the published files. Compare G (support) and U (no support) of the
-      test print. If U is worse, build the openGrid profiles with support (normal, on build plate only) and change
-      "without supports" in the Gridfinity description.
+- [ ] The Customizer shows the snaps complete, and has no openGrid tab any more.
+- [ ] The second test print has clean snaps with the automatic support. Judge the support in the profiles by it.
+- [ ] High bins hang on the top row only: hang a loaded 100 mm high bin on a board before the upload.
+- [ ] openGrid Lite boards are not supported any more: say so in the reply when someone asks.
+- [ ] Render the five images that show the snap again (last column of the table): they show the old Symmetric snap, and
+      bins with more than one row.
 - [ ] Reply to the comment on 3890012, after the user has approved the text.
 
 # Old round listing 2726352: replace the OpenSCAD file

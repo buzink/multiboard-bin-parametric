@@ -23,7 +23,6 @@ OUTPUT_DIR = PROJECT_ROOT / "export" / "listings"
 
 TWEAK_TABS = [
     "Multiconnect slot tweaks",
-    "openGrid snap tweaks",
     "MultiBoard Snap tweaks",
     "Screw tweaks",
 ]
@@ -63,7 +62,7 @@ LISTINGS = {
     ),
     "opengrid": _entry(
         "Bins for openGrid (snaps)", "opengrid_snap", None, 28,
-        "openGrid boards", "openGrid snaps", {}, ["openGrid snap tweaks"],
+        "openGrid boards", "openGrid snaps", {}, [],
     ),
     "skadis": _entry(
         "IKEA SKÅDIS Bins – Parametric, Custom Size", "hooks_skadis", None, 40,

@@ -38,11 +38,6 @@
             ]
           }
         ],
-        "group:openGrid snap tweaks": {
-          "mounting_system": [
-            "opengrid_snap"
-          ]
-        },
         "group:MultiBoard Snap tweaks": {
           "mounting_system": [
             "snaps_multiboard"

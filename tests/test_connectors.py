@@ -46,8 +46,7 @@ c = mounting_system == "snaps_multiboard" ? [multiboard_snap_cols, multiboard_sn
         push_fit_row_start_z + (push_fit_rows - 1) * push_fit_spacing_z, push_fit_spacing_z] :
     mounting_system == "hooks_skadis" ? [skadis_cols, skadis_spacing_x, skadis_top_row_start_z, skadis_spacing_z] :
     mounting_system == "rails_lite_multibin" ? [rail_cols, rail_spacing_x, rail_mount_z, 0] :
-    mounting_system == "opengrid_snap" ? [opengrid_snap_cols, opengrid_snap_spacing_x,
-        opengrid_snap_row_start_z + (opengrid_snap_rows - 1) * opengrid_snap_spacing_z + 0.3, opengrid_snap_spacing_z] :
+    mounting_system == "opengrid_snap" ? [opengrid_snap_cols, opengrid_snap_spacing_x, opengrid_snap_center_z, 0] :
     [peg_cols, peg_spacing_x, cube_height, 0];
 echo(str("PLACE ", cube_x + cube_depth, " ", c[0], " ", c[1], " ", c[2], " ", c[3], " ", cube_height{extra}));
 """
@@ -117,12 +116,9 @@ MATCHES = {
     "Multiconnect slot, quick release": (
         {"mounting_system": "multiconnect", "slot_quick_release": True}, 0, "multiconnect-david-d/STL/multiconnect-v2_top-back.stl",
         [[0, 0, 1, -6.4], [1, 0, 0, -150], [0, 1, 0, 0]], {"window": SLOT}),
-    **{f"openGrid snap, {body} {name}": (
-        {**opengrid, "opengrid_snap_body": body, "opengrid_snap_thickness": thickness}, 0,
-        f"opengrid-david-d/openGrid Bare {file}.3mf", inward(thickness), {"window": [[0.02, 9], [-13.4, 13.4], [-13.4, 13.6]]})
-       for body, name, thickness, file in (
-           ("Symmetric", "Standard", 6.8, "Snap"), ("Symmetric", "Lite", 3.4, "Lite Snap"),
-           ("Directional", "Standard", 6.8, "Directional Snap v2.1"), ("Directional", "Lite", 3.4, "Directional Lite Snap v2"))},
+    "openGrid snap": (
+        opengrid, 0, "opengrid-david-d/openGrid Bare Directional Snap v2.1.3mf", inward(6.8),
+        {"window": [[0.02, 9], [-13.4, 13.4], [-13.4, 13.6]]}),
 }
 # Same shape as another case, somewhere else on the bin: name: (settings, row, official model, options)
 SAME_AS = {
@@ -130,8 +126,6 @@ SAME_AS = {
         {**snaps, **original, "multiboard_snap_type": "moderate_weight"}, 1, "MultiBoard original snap, standard"),
     "lower rows of Simplicity hooked snaps": (
         {**snaps, **simplicity, "multiboard_simplicity_top_snap": "hooked"}, 1, "MultiBoard Simplicity snap, click"),
-    "lower rows of Directional openGrid snaps": (
-        {**opengrid, "opengrid_snap_body": "Directional", "opengrid_snap_thickness": 6.8}, 1, "openGrid snap, Symmetric Standard"),
     "lower rows of push-fits": (
         {"mounting_system": "push_fit_multiboard", **original}, 1, "MultiBoard push-fit"),
 }

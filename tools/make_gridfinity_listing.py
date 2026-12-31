@@ -34,7 +34,7 @@ BOARDS = {  # key: (mounting_system, board, connector, short name)
     "opengrid": ("opengrid_snap", "openGrid", "openGrid snaps", "openGrid"),
     "skadis": ("hooks_skadis", "IKEA SKÅDIS", "SKÅDIS hooks", "SKÅDIS"),
 }
-PRINT_SETTINGS = "0.2 mm layer, 3 walls, 15% infill, no supports"
+PRINT_SETTINGS = "0.2 mm layer, 3 walls, 15% infill"
 
 
 def settings(width: int, depth: int) -> list[str]:
@@ -127,7 +127,7 @@ def main() -> int:
         warnings = [w for found in pool.map(build, result) for w in found]
     (FOLDER / "profiles.json").write_text(json.dumps([{
         "file": p["file"], "image": f"{p['file']}__mw.jpeg", "name": p["title"], "plates": len(p["plates"]),
-        "description": "".join(f"<p>{html.escape(t)}.</p>" for t in [*p["text"], PRINT_SETTINGS]),
+        "description": "".join(f"<p>{html.escape(t)}.</p>" for t in [*p["text"], PRINT_SETTINGS + (", automatic supports" if "opengrid" in p["file"] else ", no supports")]),
     } for p in result], indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     for warning in warnings:
         print(f"WARNING: {warning}", file=sys.stderr)

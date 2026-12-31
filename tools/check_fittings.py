@@ -46,8 +46,8 @@ community specification and not with the modules of bin.scad:
 Part 6 exports 3MF files and checks that they hold one color: with a second color a slicer
 assigns some faces to a second filament.
 
-Part 7 pushes a bin with openGrid snaps into a reference board (standard, or Lite for the thin
-snaps) and measures how much the two overlap on the way in: only the snap tabs may touch. This
+Part 7 pushes a bin with openGrid snaps into a reference board (standard, 6.8 mm)
+and measures how much the two overlap on the way in: only the snap tabs may touch. This
 fails when the snaps are mounted back to front, are too wide, or have their tabs at the wrong height.
 
 Exits with status 1 when a check fails.
@@ -394,8 +394,13 @@ def check_slivers(out_dir, call):
                        "-D", "gridfinity_width_units=2.5", str(source)])
     if result.returncode != 0 or not out.exists():
         return [f"openscad exited with {result.returncode}"]
-    levels = sorted({round(p[2], 5) for p in stl_vertices(out)})
-    return [f"layer of {b - a:.4f} mm at z = {a:g}" for a, b in zip(levels, levels[1:]) if b - a < 0.01]
+    points = {}
+    for x, y, z in stl_vertices(out):
+        points.setdefault(round(z, 5), set()).add((x, y))
+    levels = sorted(points)
+    # Two heights are only a layer when they have corners at the same place, within 1 mm.
+    return [f"layer of {b - a:.4f} mm at z = {a:g}" for a, b in zip(levels, levels[1:]) if b - a < 0.01
+            and any(math.dist(p, q) < 1 for p in points[a] for q in points[b])]
 
 
 # Settings per 3MF color case; every mounting system is a case as well.
@@ -418,12 +423,11 @@ def check_color(out_dir, number):
 
 # openGrid fit: bins pushed into a reference board, drawn here from the openGrid board profile
 # and not with the modules of the model.
-OG_CASES = [(body, thickness) for body in ("Symmetric", "Directional") for thickness in (6.8, 4, 3.4)]
-OG_LITE_BOARD = 4  # mm; a Lite board is the front of a standard board, for the 4 and 3.4 mm snaps
+OG_BOARD_THICKNESS = 6.8  # mm
 OG_DEPTHS = [0, 0.5, 1, 1.5, 2, 3, 4, 5, 6]  # mm between the bin and the front of the board
 OG_SCAD = """include <{scad}>
 echo(str("OPENGRID ", cube_x + cube_depth, " ", opengrid_snap_cols, " ", opengrid_snap_spacing_x, " ",
-    opengrid_snap_rows, " ", opengrid_snap_spacing_z, " ", opengrid_snap_row_start_z + 0.3));
+    opengrid_snap_rows, " ", opengrid_snap_center_z));
 """
 OG_BOARD = """
 // [depth, half width of the opening, half diagonal of the opening] of a standard 6.8 mm board
@@ -438,27 +442,22 @@ module cell(board) difference() {
 """
 
 
-def check_opengrid(tmp, body, thickness):
+def check_opengrid(tmp):
     """Overlap in mm3 per snap while the bin goes into the board: the same as with the original snap."""
-    source, stl = (Path(tmp) / f"opengrid-{body}-{thickness}.{ext}" for ext in ("scad", "stl"))
+    source, stl = (Path(tmp) / f"opengrid.{ext}" for ext in ("scad", "stl"))
     source.write_text(OG_SCAD.format(scad=SCAD))
-    result = openscad(["-o", str(stl), "-D", 'mounting_system="opengrid_snap"',
-                       "-D", f'opengrid_snap_body="{body}"',
-                       "-D", f"opengrid_snap_thickness={thickness}", str(source)])
+    result = openscad(["-o", str(stl), "-D", 'mounting_system="opengrid_snap"', str(source)])
     match = re.search(r"OPENGRID ([^\"]+)", result.stderr)
     if not match or not stl.exists():
         return ["no openGrid values echoed"]
-    wall_x, cols, pitch_y, rows, pitch_z, z0 = map(float, match.group(1).split())
-    centers = [((c - (cols - 1) / 2) * pitch_y, z0 + r * pitch_z)
-               for c in range(int(cols)) for r in range(int(rows))]
-    if not centers:
-        return ["no snaps"]
-
-    board = OG_LITE_BOARD if thickness < 6.8 else 6.8
+    wall_x, cols, pitch_y, rows, center_z = map(float, match.group(1).split())
+    centers = [((c - (cols - 1) / 2) * pitch_y, center_z) for c in range(int(cols))]
+    if not centers or rows != 1:
+        return [f"{int(cols)} x {int(rows)} snaps instead of one row"]
 
     def overlap(depth):
-        case, out = (Path(tmp) / f"og-{body}-{thickness}-{depth}.{ext}" for ext in ("scad", "stl"))
-        cells = " ".join(f"translate([{wall_x + depth}, {y}, {z}]) rotate([0, 90, 0]) cell({board});" for y, z in centers)
+        case, out = (Path(tmp) / f"og-{depth}.{ext}" for ext in ("scad", "stl"))
+        cells = " ".join(f"translate([{wall_x + depth}, {y}, {z}]) rotate([0, 90, 0]) cell({OG_BOARD_THICKNESS});" for y, z in centers)
         case.write_text(f'{OG_BOARD}intersection() {{ import("{stl}"); union() {{ {cells} }} }}\n')
         run = openscad(["-o", str(out), "--export-format", "asciistl", str(case)])
         if "object is empty" in run.stderr:
@@ -473,21 +472,14 @@ def check_opengrid(tmp, body, thickness):
 
     volumes = [overlap(d) for d in OG_DEPTHS]
     if os.environ.get("OG_VERBOSE"):
-        print(body, thickness, len(centers), "snaps", [round(v, 1) for v in volumes])
-    original = OG_ORIGINAL[body, "Lite" if thickness < 6.8 else "Standard"]
+        print(len(centers), "snaps", [round(v, 1) for v in volumes])
     return [f"{depth} mm before the board the snap overlaps it by {got:.1f} mm3, the original by {want:g}"
-            for depth, got, want in zip(OG_DEPTHS, volumes, original) if abs(got - want) > OG_TOL]
+            for depth, got, want in zip(OG_DEPTHS, volumes, OG_ORIGINAL) if abs(got - want) > OG_TOL]
 
 
-# Overlap in mm3 per snap at each of OG_DEPTHS, measured in this test with the bare snaps of David D
-# (https://makerworld.com/models/1179191: Bare Snap, Bare Lite Snap, Bare Directional Snap v2.1 and
-# Bare Directional Lite Snap v2). At depth 0 there is none: the bin sits flush against the board.
-OG_ORIGINAL = {
-    ("Symmetric", "Standard"): [0.0, 3.5, 8.4, 11.1, 7.8, 0, 0, 0, 0],
-    ("Symmetric", "Lite"): [0.0, 3.5, 8.2, 9.8, 5.9, 0, 0, 0, 0],
-    ("Directional", "Standard"): [0.0, 9.1, 20.6, 28.2, 28.8, 21.2, 13.3, 3.8, 0],
-    ("Directional", "Lite"): [0.0, 6.2, 13.8, 17.1, 13.3, 1.4, 0, 0, 0],
-}
+# Overlap in mm3 per snap at each of OG_DEPTHS, measured in this test with the Bare Directional Snap v2.1 of
+# David D (https://makerworld.com/models/1179191). At depth 0 there is none: the bin sits flush against the board.
+OG_ORIGINAL = [0.0, 9.1, 20.6, 28.2, 28.8, 21.2, 13.3, 3.8, 0]
 OG_TOL = 0.2  # mm3; a snap that is 0.01 mm too wide already differs more
 
 
@@ -569,8 +561,7 @@ def main():
                     failed += 1
                     print("FAIL gridfinity render", *case, "-", "; ".join(problems[:3]))
             print(f"Gridfinity render: {sum(1 for p in gf_results if not p)}/{len(gf_renders)} cases clean")
-            sliver_modules = ["gridfinity_floor_ribs()", "gridfinity_tray()"] + [
-                f'opengrid_bare_snap("Symmetric", {thickness})' for thickness in (6.8, 4, 3.4)]
+            sliver_modules = ["gridfinity_floor_ribs()", "gridfinity_tray()", "opengrid_bare_snap()"]
             sliver_results = [check_slivers(tmp, m) for m in sliver_modules]
             for module, problems in zip(sliver_modules, sliver_results):
                 if problems:
@@ -585,13 +576,11 @@ def main():
                     print("FAIL color", *case, "-", "; ".join(problems))
             print(f"3MF color: {sum(1 for p in color_results if not p)}/{len(COLOR_CASES)} cases pass")
         if not args.no_render:
-            with ThreadPoolExecutor(len(OG_CASES)) as pool:
-                og_results = list(pool.map(lambda c: check_opengrid(tmp, *c), OG_CASES))
-            for case, problems in zip(OG_CASES, og_results):
-                if problems:
-                    failed += 1
-                    print("FAIL openGrid fit", *case, "-", "; ".join(problems))
-            print(f"openGrid fit: {sum(1 for p in og_results if not p)}/{len(OG_CASES)} snaps pass")
+            problems = check_opengrid(tmp)
+            if problems:
+                failed += 1
+                print("FAIL openGrid fit", "-", "; ".join(problems))
+            print(f"openGrid fit: {0 if problems else 1}/1 snaps pass")
     sys.exit(1 if failed else 0)
 
 

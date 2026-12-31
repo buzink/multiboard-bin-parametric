@@ -626,6 +626,16 @@ def _project_settings_config(template_path: Path | None) -> bytes:
     return json.dumps(payload, separators=(",", ":")).encode("utf-8")
 
 
+def _with_auto_support(config: bytes) -> bytes:
+    """Turn on support with the slicer's default type, tree(auto), from the bed and from the part."""
+    settings = json.loads(config.decode("utf-8"))
+    settings.update(enable_support="1", support_type="tree(auto)", support_style="default", support_on_build_plate_only="0")
+    changed = settings.get("different_settings_to_system")
+    if changed:  # the slicer lists every setting that differs from its preset here
+        changed[0] = ";".join(sorted({*filter(None, changed[0].split(";")), "enable_support"}))
+    return json.dumps(settings, indent=4, ensure_ascii=False).encode("utf-8")
+
+
 def _plate_layout_from_template(template_path: Path | None) -> tuple[float, float, float, float]:
     # Fallback values matching the previous behaviour (A1 mini-like bed).
     fallback = (90.0, 90.0, 216.0, 216.0)
@@ -785,7 +795,10 @@ def _write_combined_3mf(
         zf.writestr("3D/_rels/3dmodel.model.rels", _object_rels_xml(num_objects))
         zf.writestr("3D/3dmodel.model", _build_root_model_xml(object_ids, part_ids, obj_x_offsets, obj_y_offsets))
         zf.writestr("Metadata/model_settings.config", _build_model_settings_config(job, rendered_objects, object_ids, part_ids, plate_x_offsets, plate_y_offsets))
-        zf.writestr("Metadata/project_settings.config", _project_settings_config(project_template))
+        project_settings = _project_settings_config(project_template)
+        if any("opengrid_snap" in d for p in _job_plates(job) for d in p.defines) or job.mounting_method == "opengrid_snap":  # the openGrid snaps start in the air
+            project_settings = _with_auto_support(project_settings)
+        zf.writestr("Metadata/project_settings.config", project_settings)
         zf.writestr("Metadata/cut_information.xml", _cut_information_xml(num_objects))
         zf.writestr("Metadata/slice_info.config", _slice_info_config())
         zf.writestr("Metadata/filament_sequence.json", _filament_sequence_json(num_objects))

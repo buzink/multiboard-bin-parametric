@@ -9,7 +9,7 @@ Rectangular bin for MultiBoard, openGrid, IKEA SKÅDIS and regular pegboards, wr
 - **Size:** inner width, depth and height, wall and bottom thickness
 - **Gridfinity size (optional):** set `size_system` to `gridfinity` to size the bin in Gridfinity units instead of millimeters, so Gridfinity bins fit inside. Width and depth go in steps of half a unit (42 mm per unit), height in units of 7 mm. Bins as high as the holder end level with the rim and their stacking lips stick out, so more bins stack on top. `gridfinity_floor` is flat (any mix of whole and half bins) or a grid that holds each bin in place; half cells are at the front and on one side. Corner radius and chamfer are limited so they clear the bins. A width of 0.5 is too narrow for an openGrid snap.
 - **MultiBoard generation:** `multiboard_generation` picks Simplicity plates (Dec 2026+, default) or original plates for snaps, pegs and MultiBoard bottoms and walls. On Simplicity plates the top row gets a Hooked snap (insert at an angle, top first) and the lower rows get Click snaps; pegs are PegClicks that end flush with the back of the plate; MultiBoard bottoms and walls are 6.2 mm thick with a Medium (25 mm) or Large (50 mm) hole grid (`multiboard_plate_grid`).
-- **Mounting systems:** round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps (Simplicity Click/Hooked, or original normal, moderate and heavy weight), SKÅDIS hooks, openGrid snaps (standard, Lite and Lite Basic), Multibin Lite rails, Multiconnect slots and screws
+- **Mounting systems:** round pegs, MultiBoard pegs, MultiBoard push-fit (legacy), MultiBoard snaps (Simplicity Click/Hooked, or original normal, moderate and heavy weight), SKÅDIS hooks, openGrid snaps (Directional, for standard 6.8 mm boards), Multibin Lite rails, Multiconnect slots and screws
 - **Fitting spacing:** a base distance (default per mounting system, or custom with `peg_spacing`) that the number of fittings setting builds on (`number_of_fittings`: minimum, which uses the fewest fittings (at least 2) with no spacing wider than `max_fitting_distance`, 180 mm; normal; or maximum). Every fitting keeps at least `fitting_edge_clearance` (3 mm) free to the edge of its wall on both sides
 - **Front notch:** straight opening in the front wall down to the bottom, optionally extended as a slot into the bottom
 - **Corners:** square, rounded or chamfered
@@ -56,7 +56,9 @@ The tests render complete bins and shoot a grid of rays through each connector, 
 | openGrid snaps | David D, [MakerWorld 1179191](https://makerworld.com/models/1179191) (CC BY) |
 | SKÅDIS hooks, round pegs | No official drawing; checked against the measured size of the board: slots of 5 x 15 mm, 40 mm apart, in a 5 mm board; round holes of 1/4 inch |
 
-Known differences, on purpose: the Simplicity snaps have a plain bore instead of the thread, without the marks on the front, and there is no official 4 mm openGrid snap (ours is the 3.4 mm Lite snap with 0.6 mm added at the end in the board).
+Known differences, on purpose: the Simplicity snaps have a plain bore instead of the thread, without the marks on the front.
+
+openGrid bins have one row of Directional snaps at the top, for standard 6.8 mm boards. In a test print (2026-12-31) only this snap held; the Symmetric and Lite snaps came out of the board at once and are gone. The snap tilts into the board, top first, so a second row below it would not go in.
 
 `tests/official_connectors.json` holds only measurements. `python3 tools/measure_official_connectors.py` makes it again from the files in `reference/`, for a new version of an official model. The official files are in `reference/` of the round bin repository, so run it there and copy the result.
 
