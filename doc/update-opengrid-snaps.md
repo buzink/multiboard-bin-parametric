@@ -13,6 +13,16 @@ All live listings with these snaps have the new SCAD, print profiles and descrip
 | 3876306, bins, Simplicity snaps | SCAD, 16 profiles with names and images (smallest bin 27 mm), description | live, SCAD checked |
 | draft 11417966, bins, original snaps | nothing yet: the slice limit was reached | **to do**, then the user decides about publishing |
 
+**Open since 2027-01-01: support for the upper snap row.** The MultiBoard snap profiles went live with support from the
+build plate only, and then the lower snap keeps the support away from the snap above it. The files are rebuilt with support
+everywhere; these live profiles must be replaced (the slice limit held on 2027-01-01 at 13:00):
+
+- [ ] 3865510: 4 profiles of 100 mm high
+- [ ] 3851979: 4 profiles of 100 mm high
+- [ ] 2726352: 2 profiles of 100 mm high with original snaps
+- [ ] 3876306: 8 profiles of 70 and 100 mm high
+- [ ] draft 11417966: all 16 files (do not publish)
+
 The original MultiBoard snaps have no test print of their own that we know of. The comment on 3890012 has a reply.
 The text below is the preparation; its open boxes are settled by the table above.
 

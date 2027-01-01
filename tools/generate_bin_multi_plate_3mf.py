@@ -628,10 +628,11 @@ def _project_settings_config(template_path: Path | None) -> bytes:
 
 
 # The snaps start in the air, so these mounting methods print with support. openGrid uses the slicer's default
-# type; MultiBoard snaps use the settings of the test print that fitted (2026-12-31).
+# type; MultiBoard snaps use normal support like the test print that fitted (2026-12-31). Support everywhere, not from
+# the build plate only: with two rows the lower snap would keep the support away from the upper one.
 SUPPORT_SETTINGS = {
     "opengrid_snap": {"support_type": "tree(auto)", "support_on_build_plate_only": "0"},
-    "snaps_multiboard": {"support_type": "normal(auto)", "support_on_build_plate_only": "1"},
+    "snaps_multiboard": {"support_type": "normal(auto)", "support_on_build_plate_only": "0"},
 }
 
 

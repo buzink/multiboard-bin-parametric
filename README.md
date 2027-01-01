@@ -60,7 +60,7 @@ Known differences, on purpose: the Simplicity snaps have a plain bore instead of
 
 The hooked Simplicity snap follows the solid official snap (3015469), not the springy version that MultiBuild made for vertical printing (3017367), although our bins do print upright. Both were test printed (2026-12-31): the solid snap worked best. The springy one was harder to push in; it did go in with the board flat on a table, but may not on a board that hangs on offsets, away from the wall (not tested).
 
-The print files with MultiBoard snaps have support on (normal, from the build plate only), like the test print that fitted: the bottom of a snap starts in the air.
+The print files with MultiBoard snaps have support on (normal, everywhere): the bottom of a snap starts in the air. Not from the build plate only: a lower snap then keeps the support away from the snap above it.
 
 openGrid bins are for standard 6.8 mm boards. The top row has Directional snaps, the rows below have Symmetric snaps. In a test print (2026-12-31) only the Directional snap held on its own, so a bin always has it; Lite snaps came out at once and are gone. The bin tilts into the board, top first, so Directional snaps in the lower rows would not go in. The openGrid print files have automatic support, with support blockers (`tools/opengrid_support.py`) on the bridges above the slots behind the springs: support in there could not be removed.
 
